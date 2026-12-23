@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwitchBot Temperature &amp; Humidity CSV Analyzer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10151d;
+      --panel: #192330;
+      --panel-hover: #1f2b3b;
+      --line: #2c3949;
+      --muted: #9aabba;
+      --text: #edf3f8;
+      --accent: #62b6ff;
+      --accent-dim: rgba(98, 182, 255, 0.14);
+      --green: #70d6a2;
+      --green-dim: rgba(112, 214, 162, 0.14);
+      --red: #ff8585;
+      --red-dim: rgba(255, 133, 133, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .app {
+        padding: 28px 28px 64px;
+        gap: 22px;
+      }
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--green));
+      box-shadow: 0 0 12px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .badge-accent {
+      background: var(--accent-dim);
+      border-color: rgba(98, 182, 255, 0.35);
+      color: var(--accent);
+    }
+
+    .badge-green {
+      background: var(--green-dim);
+      border-color: rgba(112, 214, 162, 0.35);
+      color: var(--green);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons & Inputs */
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      user-select: none;
+    }
+
+    button:hover, .btn:hover {
+      background: var(--panel-hover);
+      border-color: #3f5269;
+    }
+
+    button:active, .btn:active {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #09131f;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: #7fc4ff;
+      border-color: #7fc4ff;
+    }
+
+    .btn-danger {
+      color: var(--red);
+      border-color: rgba(255, 133, 133, 0.3);
+      background: var(--red-dim);
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 133, 133, 0.24);
+      border-color: rgba(255, 133, 133, 0.55);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .unit-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .unit-toggle button {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-radius: 6px;
+    }
+
+    .unit-toggle button.active {
+      background: var(--panel-hover);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Toggle Switch */
+    .switch-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .switch-toggle:hover {
+      border-color: #3f5269;
+      color: var(--text);
+    }
+
+    .switch-toggle input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 30px;
+      height: 17px;
+      background: var(--line);
+      border-radius: 999px;
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #edf3f8;
+      transition: transform 0.18s ease;
+    }
+
+    .switch-toggle input:checked + .switch-track {
+      background: var(--green);
+    }
+
+    .switch-toggle input:checked + .switch-track::after {
+      transform: translateX(13px);
+      background: #09131f;
+    }
+
+    .switch-toggle:has(input:checked) {
+      color: var(--green);
+      border-color: rgba(112, 214, 162, 0.4);
+    }
+
+    input[type="datetime-local"], select {
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="datetime-local"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 768px) {
+      .panel {
+        padding: 20px;
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Upload / Dropzone */
+    .dropzone {
+      border: 2px dashed var(--line);
+      border-radius: var(--radius);
+      background: rgba(16, 21, 29, 0.55);
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .dropzone.compact {
+      padding: 16px 20px;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    .dropzone.dragover, .dropzone:hover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .dropzone-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .dropzone.compact .dropzone-icon {
+      width: 36px;
+      height: 36px;
+    }
+
+    .dropzone h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .dropzone.compact h2 {
+      font-size: 0.96rem;
+    }
+
+    .dropzone p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    .dropzone-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dropzone-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .mode-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .mode-group input[type="radio"],
+    .mode-group input[type="checkbox"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Notice / Toast bar */
+    .notice {
+      display: none;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .notice.show {
+      display: flex;
+    }
+
+    .notice.error {
+      border-color: rgba(255, 133, 133, 0.5);
+      background: var(--red-dim);
+      color: #ffd0d0;
+    }
+
+    .notice.success {
+      border-color: rgba(112, 214, 162, 0.45);
+      background: var(--green-dim);
+      color: #d6f7e6;
+    }
+
+    .notice.info {
+      border-color: rgba(98, 182, 255, 0.45);
+      background: var(--accent-dim);
+      color: #d6ecff;
+    }
+
+    /* Loaded Files List */
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .file-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+    }
+
+    .file-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .file-meta {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* Column Mapping (Collapsible) */
+    details.mapping-panel {
+      margin-top: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    details.mapping-panel summary {
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+
+    details.mapping-panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.mapping-panel summary:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .mapping-body {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Range Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .filter-bar .field {
+      flex: 1 1 200px;
+    }
+
+    .filter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .range-summary {
+      margin-left: auto;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+    }
+
+    /* Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-value {
+      font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .stat-value.temp-high { color: var(--red); }
+    .stat-value.temp-low { color: var(--accent); }
+    .stat-value.temp-avg { color: var(--text); }
+    .stat-value.hum-val { color: var(--green); }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 4px 0 -6px 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Charts */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      margin-top: 4px;
+    }
+
+    @media (min-width: 768px) {
+      .chart-wrap {
+        height: 330px;
+      }
+    }
+
+    canvas.chart-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -100%);
+      background: rgba(16, 21, 29, 0.96);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      z-index: 10;
+      transition: opacity 0.1s ease;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .tooltip-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 2px;
+    }
+
+    .tooltip-time {
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    /* Visibility helpers */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 10px;
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <h1>
+          <span class="brand-dot" aria-hidden="true"></span>
+          SwitchBot Temperature &amp; Humidity Analyzer
+        </h1>
+        <p class="subtitle" id="headerSubtitle">
+          <span>Upload one or more SwitchBot CSV exports to inspect temperature &amp; humidity trends.</span>
+        </p>
+      </div>
+      <div class="header-actions hidden" id="headerActions">
+        <a href="https://github.com/a-kavanagh/SwitchBot-Temperature-Humidity-CSV-Analyzer/blob/main/InsideCoop_e4484023ae355c47_20260101_20261223.csv" target="_blank" rel="noopener noreferrer" class="btn btn-sm" title="Download real sample CSV from GitHub">Download Sample Data</a>
+        <label class="switch-toggle" for="showHumidityToggle" title="Show or hide humidity statistics and chart">
+          <input type="checkbox" id="showHumidityToggle">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Show Humidity</span>
+        </label>
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button type="button" id="unitC" class="active" aria-pressed="true">&deg;C</button>
+          <button type="button" id="unitF" aria-pressed="false">&deg;F</button>
+        </div>
+        <button type="button" id="clearAllBtn" class="btn-danger btn-sm">Clear All Data</button>
+      </div>
+    </header>
+
+    <!-- Inline Notification Banner -->
+    <div class="notice" id="noticeBar" role="status" aria-live="polite">
+      <span id="noticeText"></span>
+      <button type="button" class="btn-sm" id="noticeClose" aria-label="Dismiss message">Dismiss</button>
+    </div>
+
+    <!-- Upload & File Management Panel -->
+    <section class="panel" id="uploadPanel">
+      <input type="file" id="fileInput" accept=".csv,text/csv" multiple class="hidden">
+
+      <!-- Dropzone (expands in empty state, compacts when data loaded) -->
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload SwitchBot CSV files">
+        <div class="dropzone-left">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div>
+            <h2 id="dropzoneTitle">Drop SwitchBot CSV files here</h2>
+            <p id="dropzoneDesc">Supports Meter, Meter Plus, Outdoor Meter, WoSensorTH &amp; other CSV exports. Click to browse or drag multiple files. All parsing runs locally in your browser.</p>
+          </div>
+        </div>
+        <div class="dropzone-controls" id="dropzoneControls">
+          <div class="mode-group hidden" id="mergeModeGroup" title="How to handle newly uploaded files">
+            <label><input type="radio" name="importMode" value="append" checked> Append / Merge</label>
+            <label><input type="radio" name="importMode" value="replace"> Replace</label>
+            <label style="margin-left:4px;border-left:1px solid var(--line);padding-left:8px;">
+              <input type="checkbox" id="dedupeCheck" checked> Dedupe timestamps
+            </label>
+          </div>
+          <button type="button" class="btn-primary" id="browseBtn">Select CSV File(s)</button>
+          <a href="https://github.com/a-kavanagh/SwitchBot-Temperature-Humidity-CSV-Analyzer/blob/main/InsideCoop_e4484023ae355c47_20260101_20261223.csv" target="_blank" rel="noopener noreferrer" class="btn" title="Download real sample CSV from GitHub">Download Sample Data</a>
+        </div>
+      </div>
+
+      <!-- Loaded Files List -->
+      <div class="file-list hidden" id="fileList"></div>
+
+      <!-- Manual Column Mapping (Collapsible) -->
+      <details class="mapping-panel hidden" id="mappingPanel">
+        <summary>
+          <span>Column Mapping &amp; Detection Settings</span>
+          <span id="mappingSummaryText" style="color:var(--accent);font-weight:500;">Auto-detected</span>
+        </summary>
+        <div class="mapping-body">
+          <div class="field">
+            <label for="mapTimestamp">Timestamp / Date Column</label>
+            <select id="mapTimestamp"></select>
+          </div>
+          <div class="field">
+            <label for="mapTimeOnly">Separate Time Column (Optional)</label>
+            <select id="mapTimeOnly"></select>
+          </div>
+          <div class="field">
+            <label for="mapTemp">Temperature Column</label>
+            <select id="mapTemp"></select>
+          </div>
+          <div class="field">
+            <label for="mapTempUnit">Source Temp Unit</label>
+            <select id="mapTempUnit">
+              <option value="C">Celsius (&deg;C)</option>
+              <option value="F">Fahrenheit (&deg;F)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mapHum">Humidity Column</label>
+            <select id="mapHum"></select>
+          </div>
+          <div class="field">
+            <button type="button" class="btn-primary" id="applyMappingBtn">Apply Mapping</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Analyzer Dashboard (hidden until data is loaded) -->
+    <main id="dashboard" class="hidden" style="display:flex;flex-direction:column;gap:18px;">
+      <!-- Date & Time Range Filter -->
+      <section class="panel" aria-label="Date and time range filter">
+        <div class="filter-bar">
+          <div class="field">
+            <label for="startInput">Start Date &amp; Time</label>
+            <input type="datetime-local" id="startInput" step="60">
+          </div>
+          <div class="field">
+            <label for="endInput">End Date &amp; Time</label>
+            <input type="datetime-local" id="endInput" step="60">
+          </div>
+          <div class="filter-actions">
+            <button type="button" class="btn-primary" id="applyRangeBtn">Apply Range</button>
+            <button type="button" id="fullRangeBtn">Full Range</button>
+          </div>
+          <div class="range-summary" id="rangeSummary"></div>
+        </div>
+      </section>
+
+      <!-- Temperature Summary Cards -->
+      <div class="section-label">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);"></span>
+        Temperature Summary
+      </div>
+      <section class="stats-grid" aria-label="Temperature statistics">
+        <div class="stat-card">
+          <div class="stat-label">Highest Temp</div>
+          <div class="stat-value temp-high" id="statTempMax">&mdash;</div>
+          <div class="stat-sub" id="statTempMaxTime">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Lowest Temp</div>
+          <div class="stat-value temp-low" id="statTempMin">&mdash;</div>
+          <div class="stat-sub" id="statTempMinTime">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Average Temp</div>
+          <div class="stat-value temp-avg" id="statTempAvg">&mdash;</div>
+          <div class="stat-sub" id="statTempAvgSub">Selected range mean</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Readings in Range</div>
+          <div class="stat-value" id="statCount">&mdash;</div>
+          <div class="stat-sub" id="statSpan">&mdash;</div>
+        </div>
+      </section>
+
+      <!-- Humidity Summary Cards -->
+      <div class="section-label hidden" id="humSectionLabel">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);"></span>
+        Humidity Summary
+      </div>
+      <section class="stats-grid hidden" id="humStatsGrid" aria-label="Humidity statistics">
+        <div class="stat-card">
+          <div class="stat-label">Highest Humidity</div>
+          <div class="stat-value hum-val" id="statHumMax">&mdash;</div>
+          <div class="stat-sub" id="statHumMaxTime">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Lowest Humidity</div>
+          <div class="stat-value hum-val" id="statHumMin" style="color:#9be8c2;">&mdash;</div>
+          <div class="stat-sub" id="statHumMinTime">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Average Humidity</div>
+          <div class="stat-value temp-avg" id="statHumAvg">&mdash;</div>
+          <div class="stat-sub">Relative humidity mean</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Detected Interval</div>
+          <div class="stat-value" id="statInterval" style="color:var(--accent);">&mdash;</div>
+          <div class="stat-sub" id="statIntervalSub">Median reading delta</div>
+        </div>
+      </section>
+
+      <!-- Temperature Chart -->
+      <section class="panel" aria-label="Temperature chart">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span style="display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--accent);"></span>
+            Temperature (<span id="chartTempUnitLabel">&deg;C</span>)
+          </h2>
+          <span class="panel-meta" id="tempChartMeta">&mdash;</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="tempCanvas" class="chart-canvas"></canvas>
+          <div id="tempTooltip" class="chart-tooltip">
+            <div class="tooltip-val" id="tempTooltipVal"></div>
+            <div class="tooltip-time" id="tempTooltipTime"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Humidity Chart -->
+      <section class="panel hidden" id="humChartSection" aria-label="Humidity chart">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span style="display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--green);"></span>
+            Relative Humidity (% RH)
+          </h2>
+          <span class="panel-meta" id="humChartMeta">&mdash;</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="humCanvas" class="chart-canvas"></canvas>
+          <div id="humTooltip" class="chart-tooltip">
+            <div class="tooltip-val" id="humTooltipVal"></div>
+            <div class="tooltip-time" id="humTooltipTime"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Pure client-side analysis &bull; Zero data leaves your browser &bull; Built for SwitchBot CSV exports
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===========================
+       * Application State
+       * =========================== */
+      const state = {
+        files: [],          // [{ id, name, rawRows, headers, mapping, records, validCount, skippedCount }]
+        activeHeaders: [],  // Headers from the most recently loaded file (for mapping dropdowns)
+        mergedRecords: [],  // Sorted array of { ts: number, tempC: number, hum: number }
+        filteredRecords: [],
+        displayUnit: 'C',   // 'C' | 'F'
+        showHumidity: false,
+        rangeStart: null,   // timestamp ms
+        rangeEnd: null,     // timestamp ms
+        intervalLabel: '—',
+        intervalMs: null,
+        nextFileId: 1
+      };
+
+      /* ===========================
+       * DOM Elements
+       * =========================== */
+      const el = {
+        headerSubtitle: document.getElementById('headerSubtitle'),
+        headerActions: document.getElementById('headerActions'),
+        showHumidityToggle: document.getElementById('showHumidityToggle'),
+        unitC: document.getElementById('unitC'),
+        unitF: document.getElementById('unitF'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+        noticeBar: document.getElementById('noticeBar'),
+        noticeText: document.getElementById('noticeText'),
+        noticeClose: document.getElementById('noticeClose'),
+        fileInput: document.getElementById('fileInput'),
+        dropzone: document.getElementById('dropzone'),
+        dropzoneTitle: document.getElementById('dropzoneTitle'),
+        dropzoneDesc: document.getElementById('dropzoneDesc'),
+        mergeModeGroup: document.getElementById('mergeModeGroup'),
+        dedupeCheck: document.getElementById('dedupeCheck'),
+        browseBtn: document.getElementById('browseBtn'),
+        fileList: document.getElementById('fileList'),
+        mappingPanel: document.getElementById('mappingPanel'),
+        mappingSummaryText: document.getElementById('mappingSummaryText'),
+        mapTimestamp: document.getElementById('mapTimestamp'),
+        mapTimeOnly: document.getElementById('mapTimeOnly'),
+        mapTemp: document.getElementById('mapTemp'),
+        mapTempUnit: document.getElementById('mapTempUnit'),
+        mapHum: document.getElementById('mapHum'),
+        applyMappingBtn: document.getElementById('applyMappingBtn'),
+        dashboard: document.getElementById('dashboard'),
+        startInput: document.getElementById('startInput'),
+        endInput: document.getElementById('endInput'),
+        applyRangeBtn: document.getElementById('applyRangeBtn'),
+        fullRangeBtn: document.getElementById('fullRangeBtn'),
+        rangeSummary: document.getElementById('rangeSummary'),
+        statTempMax: document.getElementById('statTempMax'),
+        statTempMaxTime: document.getElementById('statTempMaxTime'),
+        statTempMin: document.getElementById('statTempMin'),
+        statTempMinTime: document.getElementById('statTempMinTime'),
+        statTempAvg: document.getElementById('statTempAvg'),
+        statCount: document.getElementById('statCount'),
+        statSpan: document.getElementById('statSpan'),
+        humSectionLabel: document.getElementById('humSectionLabel'),
+        humStatsGrid: document.getElementById('humStatsGrid'),
+        humChartSection: document.getElementById('humChartSection'),
+        statHumMax: document.getElementById('statHumMax'),
+        statHumMaxTime: document.getElementById('statHumMaxTime'),
+        statHumMin: document.getElementById('statHumMin'),
+        statHumMinTime: document.getElementById('statHumMinTime'),
+        statHumAvg: document.getElementById('statHumAvg'),
+        statInterval: document.getElementById('statInterval'),
+        statIntervalSub: document.getElementById('statIntervalSub'),
+        chartTempUnitLabel: document.getElementById('chartTempUnitLabel'),
+        tempChartMeta: document.getElementById('tempChartMeta'),
+        humChartMeta: document.getElementById('humChartMeta'),
+        tempCanvas: document.getElementById('tempCanvas'),
+        humCanvas: document.getElementById('humCanvas'),
+        tempTooltip: document.getElementById('tempTooltip'),
+        tempTooltipVal: document.getElementById('tempTooltipVal'),
+        tempTooltipTime: document.getElementById('tempTooltipTime'),
+        humTooltip: document.getElementById('humTooltip'),
+        humTooltipVal: document.getElementById('humTooltipVal'),
+        humTooltipTime: document.getElementById('humTooltipTime')
+      };
+
+      function showNotice(message, type = 'info') {
+        el.noticeText.textContent = message;
+        el.noticeBar.className = `notice show ${type}`;
+      }
+
+      function hideNotice() {
+        el.noticeBar.className = 'notice';
+      }
+
+      function cToF(c) {
+        return (c * 9) / 5 + 32;
+      }
+
+      function fToC(f) {
+        return ((f - 32) * 5) / 9;
+      }
+
+      function convertTemp(tempC) {
+        return state.displayUnit === 'F' ? cToF(tempC) : tempC;
+      }
+
+      function formatTemp(tempC) {
+        if (!Number.isFinite(tempC)) return '—';
+        return convertTemp(tempC).toFixed(1) + '°' + state.displayUnit;
+      }
+
+      function formatHum(hum) {
+        if (!Number.isFinite(hum)) return '—';
+        return hum.toFixed(1) + '%';
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatDateTime(ts) {
+        const d = new Date(ts);
+        return (
+          d.getFullYear() + '-' +
+          pad2(d.getMonth() + 1) + '-' +
+          pad2(d.getDate()) + ' ' +
+          pad2(d.getHours()) + ':' +
+          pad2(d.getMinutes()) +
+          (d.getSeconds() ? ':' + pad2(d.getSeconds()) : '')
+        );
+      }
+
+      function formatAxisDate(ts, spanMs) {
+        const d = new Date(ts);
+        const day = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        const time = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+        if (spanMs <= 36 * 3600 * 1000) return time;
+        if (spanMs <= 10 * 24 * 3600 * 1000) return day + ' ' + time;
+        return day;
+      }
+
+      function toDatetimeLocalValue(ts) {
+        const d = new Date(ts);
+        return (
+          d.getFullYear() + '-' +
+          pad2(d.getMonth() + 1) + '-' +
+          pad2(d.getDate()) + 'T' +
+          pad2(d.getHours()) + ':' +
+          pad2(d.getMinutes())
+        );
+      }
+
+      function formatDuration(ms) {
+        if (!Number.isFinite(ms) || ms <= 0) return 'Single point';
+        const totalMin = Math.round(ms / 60000);
+        if (totalMin < 60) return totalMin + ' min';
+        const totalHours = Math.floor(totalMin / 60);
+        const remMin = totalMin % 60;
+        if (totalHours < 48) return remMin ? `${totalHours}h ${remMin}m` : `${totalHours}h`;
+        const days = Math.floor(totalHours / 24);
+        const remHours = totalHours % 24;
+        return remHours ? `${days}d ${remHours}h` : `${days}d`;
+      }
+
+      /* ===========================
+       * Robust CSV Parser (Pure JS)
+       * Supports BOM, quoted fields, escaped quotes, CRLF/LF/CR, trailing blank lines
+       * =========================== */
+      function parseCSV(text) {
+        // Strip UTF-8 BOM if present
+        if (text.charCodeAt(0) === 0xFEFF) {
+          text = text.slice(1);
+        }
+
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field.trim());
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field.trim());
+              if (row.some(c => c !== '')) rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(field.trim());
+              if (row.some(c => c !== '')) rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+
+        // Flush final row
+        row.push(field.trim());
+        if (row.some(c => c !== '')) {
+          rows.push(row);
+        }
+
+        if (rows.length < 2) {
+          return { headers: [], dataRows: [] };
+        }
+
+        // Skip possible SwitchBot metadata rows before the real header if first row has 1 cell
+        let headerIdx = 0;
+        while (headerIdx < Math.min(5, rows.length - 1) && rows[headerIdx].length < 2) {
+          headerIdx++;
+        }
+
+        const headers = rows[headerIdx].map((h, idx) => h || `Column ${idx + 1}`);
+        const dataRows = rows.slice(headerIdx + 1);
+        return { headers, dataRows };
+      }
+
+      /* ===========================
+       * Column Auto-Detection
+       * =========================== */
+      function detectColumns(headers) {
+        const lower = headers.map(h => h.toLowerCase().trim());
+
+        let timestampIdx = -1;
+        let timeOnlyIdx = -1;
+        let tempIdx = -1;
+        let humIdx = -1;
+        let tempUnit = 'C';
+
+        // 1. Detect Temperature
+        for (let i = 0; i < lower.length; i++) {
+          const h = lower[i];
+          if (/(temp|temperature|℃|°c|celsius|℉|°f|fahrenheit|\([cf]\))/i.test(h)) {
+            tempIdx = i;
+            if (/(℉|°f|fahrenheit|\(f\))/i.test(h)) tempUnit = 'F';
+            break;
+          }
+        }
+
+        // 2. Detect Humidity
+        for (let i = 0; i < lower.length; i++) {
+          const h = lower[i];
+          if (i === tempIdx) continue;
+          if (/(hum|humidity|rh|%)/i.test(h)) {
+            humIdx = i;
+            break;
+          }
+        }
+
+        // 3. Detect Timestamp / Date / Time
+        const combinedIdx = lower.findIndex(h => /(timestamp|datetime|date\s*time|date\s*&\s*time|date\/time)/i.test(h));
+        if (combinedIdx !== -1) {
+          timestampIdx = combinedIdx;
+        } else {
+          const dateIdx = lower.findIndex(h => /\bdate\b/.test(h) || h === 'day');
+          const timeIdx = lower.findIndex((h, i) => i !== dateIdx && (/\btime\b/.test(h) || h === 'hour'));
+          if (dateIdx !== -1 && timeIdx !== -1) {
+            timestampIdx = dateIdx;
+            timeOnlyIdx = timeIdx;
+          } else if (dateIdx !== -1) {
+            timestampIdx = dateIdx;
+          } else if (timeIdx !== -1) {
+            timestampIdx = timeIdx;
+          } else {
+            // Fallback: first column not used by temp/hum
+            timestampIdx = lower.findIndex((_, i) => i !== tempIdx && i !== humIdx);
+          }
+        }
+
+        // Fallback for temp/hum if missing
+        if (tempIdx === -1) {
+          tempIdx = lower.findIndex((_, i) => i !== timestampIdx && i !== timeOnlyIdx && i !== humIdx);
+        }
+        if (humIdx === -1) {
+          humIdx = lower.findIndex((_, i) => i !== timestampIdx && i !== timeOnlyIdx && i !== tempIdx);
+        }
+
+        return { timestampIdx, timeOnlyIdx, tempIdx, humIdx, tempUnit };
+      }
+
+      /* ===========================
+       * Robust Date/Time & Number Parsing
+       * =========================== */
+      function parseTimestampString(dateStr, timeStr) {
+        let raw = (dateStr || '').trim();
+        if (!raw) return NaN;
+        if (timeStr && timeStr.trim()) {
+          raw = raw + ' ' + timeStr.trim();
+        }
+
+        // Try direct ISO / native parse for YYYY-MM-DD or YYYY/MM/DD
+        let m;
+
+        // YYYY-MM-DD HH:mm(:ss) or YYYY/MM/DD HH:mm(:ss)
+        m = raw.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+        if (m) {
+          const d = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+          return d.getTime();
+        }
+
+        // MM/DD/YYYY or DD/MM/YYYY with optional time & AM/PM
+        m = raw.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s*(AM|PM)?)?/i);
+        if (m) {
+          let p1 = +m[1];
+          let p2 = +m[2];
+          let year = +m[3];
+          if (year < 100) year += 2000;
+          let hour = +(m[4] || 0);
+          const min = +(m[5] || 0);
+          const sec = +(m[6] || 0);
+          const ampm = (m[7] || '').toUpperCase();
+          if (ampm === 'PM' && hour < 12) hour += 12;
+          if (ampm === 'AM' && hour === 12) hour = 0;
+
+          // Disambiguate DD/MM vs MM/DD
+          let month, day;
+          if (p1 > 12 && p2 <= 12) {
+            day = p1;
+            month = p2;
+          } else {
+            month = p1;
+            day = p2;
+          }
+          const d = new Date(year, month - 1, day, hour, min, sec);
+          return d.getTime();
+        }
+
+        // Fallback to native Date.parse
+        const parsed = Date.parse(raw);
+        return Number.isFinite(parsed) ? parsed : NaN;
+      }
+
+      function parseNumeric(val) {
+        if (val === undefined || val === null) return NaN;
+        const cleaned = String(val).replace(/[^\d.,-]/g, '').trim();
+        if (!cleaned) return NaN;
+        // Handle comma decimals if only one comma and no dot
+        const normalized = cleaned.includes('.') ? cleaned.replace(/,/g, '') : cleaned.replace(',', '.');
+        const num = parseFloat(normalized);
+        return Number.isFinite(num) ? num : NaN;
+      }
+
+      function extractRecordsFromFile(fileObj) {
+        const { dataRows, mapping } = fileObj;
+        const records = [];
+        let skipped = 0;
+
+        for (let i = 0; i < dataRows.length; i++) {
+          const row = dataRows[i];
+          const tsStr = mapping.timestampIdx >= 0 ? row[mapping.timestampIdx] : '';
+          const timeStr = mapping.timeOnlyIdx >= 0 ? row[mapping.timeOnlyIdx] : '';
+          const tempRaw = mapping.tempIdx >= 0 ? row[mapping.tempIdx] : '';
+          const humRaw = mapping.humIdx >= 0 ? row[mapping.humIdx] : '';
+
+          const ts = parseTimestampString(tsStr, timeStr);
+          let temp = parseNumeric(tempRaw);
+          const hum = parseNumeric(humRaw);
+
+          if (!Number.isFinite(ts) || (!Number.isFinite(temp) && !Number.isFinite(hum))) {
+            skipped++;
+            continue;
+          }
+
+          if (Number.isFinite(temp) && mapping.tempUnit === 'F') {
+            temp = fToC(temp);
+          }
+
+          records.push({
+            ts,
+            tempC: Number.isFinite(temp) ? temp : NaN,
+            hum: Number.isFinite(hum) ? hum : NaN
+          });
+        }
+
+        fileObj.records = records;
+        fileObj.validCount = records.length;
+        fileObj.skippedCount = skipped;
+      }
+
+      /* ===========================
+       * Sampling Interval Detection
+       * =========================== */
+      function detectInterval(records) {
+        if (records.length < 2) {
+          return { label: 'Single reading', ms: null };
+        }
+
+        const deltas = [];
+        for (let i = 1; i < records.length; i++) {
+          const d = records[i].ts - records[i - 1].ts;
+          if (d > 0) deltas.push(d);
+        }
+
+        if (!deltas.length) {
+          return { label: 'Variable interval', ms: null };
+        }
+
+        deltas.sort((a, b) => a - b);
+        const median = deltas[Math.floor(deltas.length / 2)];
+        const minSec = Math.round(median / 1000);
+
+        // Check consistency (within 25% of median for most points)
+        const closeCount = deltas.filter(d => Math.abs(d - median) <= median * 0.25).length;
+        const isRegular = closeCount / deltas.length >= 0.7;
+
+        let human;
+        if (minSec < 60) {
+          human = `${minSec}-sec interval`;
+        } else if (minSec % 3600 === 0 && minSec >= 3600) {
+          const hrs = minSec / 3600;
+          human = `${hrs}-hour interval`;
+        } else if (minSec < 3600) {
+          human = `${Math.round(minSec / 60)}-min interval`;
+        } else {
+          human = `${(minSec / 3600).toFixed(1)}-hour interval`;
+        }
+
+        return {
+          label: isRegular ? human : `Variable (~${human})`,
+          ms: median
+        };
+      }
+
+      /* ===========================
+       * Merging & UI Refresh
+       * =========================== */
+      function rebuildMergedData(resetRange = false) {
+        const dedupe = el.dedupeCheck.checked;
+        let combined = [];
+
+        for (const f of state.files) {
+          combined.push(...f.records);
+        }
+
+        combined.sort((a, b) => a.ts - b.ts);
+
+        if (dedupe && combined.length > 1) {
+          const deduped = [combined[0]];
+          for (let i = 1; i < combined.length; i++) {
+            if (combined[i].ts !== deduped[deduped.length - 1].ts) {
+              deduped.push(combined[i]);
+            }
+          }
+          combined = deduped;
+        }
+
+        state.mergedRecords = combined;
+
+        const intervalInfo = detectInterval(combined);
+        state.intervalLabel = intervalInfo.label;
+        state.intervalMs = intervalInfo.ms;
+
+        if (combined.length > 0 && (resetRange || state.rangeStart === null || state.rangeEnd === null)) {
+          state.rangeStart = combined[0].ts;
+          state.rangeEnd = combined[combined.length - 1].ts;
+          el.startInput.value = toDatetimeLocalValue(state.rangeStart);
+          el.endInput.value = toDatetimeLocalValue(state.rangeEnd);
+        }
+
+        updateUIState();
+        applyRangeFilter();
+      }
+
+      function applyHumidityVisibility() {
+        const visible = state.showHumidity;
+        el.showHumidityToggle.checked = visible;
+        el.humSectionLabel.classList.toggle('hidden', !visible);
+        el.humStatsGrid.classList.toggle('hidden', !visible);
+        el.humChartSection.classList.toggle('hidden', !visible);
+        if (visible && state.filteredRecords.length > 0) {
+          drawAllCharts();
+        }
+      }
+
+      function updateUIState() {
+        const hasFiles = state.files.length > 0;
+        const hasRecords = state.mergedRecords.length > 0;
+
+        el.headerActions.classList.toggle('hidden', !hasRecords);
+        el.mergeModeGroup.classList.toggle('hidden', !hasFiles);
+        el.fileList.classList.toggle('hidden', !hasFiles);
+        el.mappingPanel.classList.toggle('hidden', !hasFiles);
+        el.dashboard.classList.toggle('hidden', !hasRecords);
+
+        applyHumidityVisibility();
+        if (!hasRecords) {
+          el.headerSubtitle.innerHTML = '<span>Upload one or more SwitchBot CSV exports to inspect temperature &amp; humidity trends.</span>';
+        }
+        renderFileList();
+        if (hasFiles) {
+          populateMappingDropdowns();
+        }
+      }
+
+      function renderFileList() {
+        el.fileList.innerHTML = '';
+        for (const f of state.files) {
+          const item = document.createElement('div');
+          item.className = 'file-item';
+
+          const info = document.createElement('div');
+          info.className = 'file-info';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'file-name';
+          nameSpan.textContent = f.name;
+
+          const countBadge = document.createElement('span');
+          countBadge.className = 'badge badge-accent';
+          countBadge.textContent = `${f.validCount.toLocaleString()} valid`;
+
+          info.appendChild(nameSpan);
+          info.appendChild(countBadge);
+
+          if (f.skippedCount > 0) {
+            const skipMeta = document.createElement('span');
+            skipMeta.className = 'file-meta';
+            skipMeta.textContent = `(${f.skippedCount.toLocaleString()} skipped)`;
+            info.appendChild(skipMeta);
+          }
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn-sm btn-danger';
+          rmBtn.textContent = 'Remove';
+          rmBtn.addEventListener('click', () => {
+            state.files = state.files.filter(x => x.id !== f.id);
+            rebuildMergedData(true);
+            showNotice(`Removed "${f.name}".`, 'info');
+          });
+
+          item.appendChild(info);
+          item.appendChild(rmBtn);
+          el.fileList.appendChild(item);
+        }
+      }
+
+      function populateMappingDropdowns() {
+        const lastFile = state.files[state.files.length - 1];
+        if (!lastFile) return;
+
+        const headers = lastFile.headers;
+        const m = lastFile.mapping;
+
+        const fill = (selectEl, selectedIdx, includeNone) => {
+          selectEl.innerHTML = '';
+          if (includeNone) {
+            const opt = document.createElement('option');
+            opt.value = '-1';
+            opt.textContent = '(None)';
+            selectEl.appendChild(opt);
+          }
+          headers.forEach((h, idx) => {
+            const opt = document.createElement('option');
+            opt.value = String(idx);
+            opt.textContent = h;
+            selectEl.appendChild(opt);
+          });
+          selectEl.value = String(selectedIdx);
+        };
+
+        fill(el.mapTimestamp, m.timestampIdx, false);
+        fill(el.mapTimeOnly, m.timeOnlyIdx, true);
+        fill(el.mapTemp, m.tempIdx, true);
+        fill(el.mapHum, m.humIdx, true);
+        el.mapTempUnit.value = m.tempUnit;
+
+        const parts = [];
+        if (m.timestampIdx >= 0) parts.push(headers[m.timestampIdx]);
+        if (m.timeOnlyIdx >= 0) parts.push(headers[m.timeOnlyIdx]);
+        if (m.tempIdx >= 0) parts.push(`${headers[m.tempIdx]} (°${m.tempUnit})`);
+        if (m.humIdx >= 0) parts.push(headers[m.humIdx]);
+        el.mappingSummaryText.textContent = parts.join(' • ');
+      }
+
+      function applyRangeFilter() {
+        if (state.mergedRecords.length === 0) return;
+
+        const start = state.rangeStart !== null ? state.rangeStart : -Infinity;
+        const end = state.rangeEnd !== null ? state.rangeEnd : Infinity;
+
+        state.filteredRecords = state.mergedRecords.filter(r => r.ts >= start && r.ts <= end);
+
+        updateStats();
+        drawAllCharts();
+      }
+
+      /* ===========================
+       * Summary Statistics (Computed on ALL readings in range)
+       * =========================== */
+      function updateStats() {
+        const recs = state.filteredRecords;
+        el.chartTempUnitLabel.textContent = '°' + state.displayUnit;
+
+        if (recs.length === 0) {
+          el.statTempMax.textContent = '—';
+          el.statTempMaxTime.textContent = 'No readings';
+          el.statTempMin.textContent = '—';
+          el.statTempMinTime.textContent = 'No readings';
+          el.statTempAvg.textContent = '—';
+          el.statHumMax.textContent = '—';
+          el.statHumMaxTime.textContent = 'No readings';
+          el.statHumMin.textContent = '—';
+          el.statHumMinTime.textContent = 'No readings';
+          el.statHumAvg.textContent = '—';
+          el.statCount.textContent = '0';
+          el.statSpan.textContent = '—';
+          el.rangeSummary.textContent = 'No readings in selected range.';
+          return;
+        }
+
+        let tMax = -Infinity, tMaxTs = 0;
+        let tMin = Infinity, tMinTs = 0;
+        let tSum = 0, tCount = 0;
+
+        let hMax = -Infinity, hMaxTs = 0;
+        let hMin = Infinity, hMinTs = 0;
+        let hSum = 0, hCount = 0;
+
+        for (let i = 0; i < recs.length; i++) {
+          const r = recs[i];
+          if (Number.isFinite(r.tempC)) {
+            if (r.tempC > tMax) { tMax = r.tempC; tMaxTs = r.ts; }
+            if (r.tempC < tMin) { tMin = r.tempC; tMinTs = r.ts; }
+            tSum += r.tempC;
+            tCount++;
+          }
+          if (Number.isFinite(r.hum)) {
+            if (r.hum > hMax) { hMax = r.hum; hMaxTs = r.ts; }
+            if (r.hum < hMin) { hMin = r.hum; hMinTs = r.ts; }
+            hSum += r.hum;
+            hCount++;
+          }
+        }
+
+        el.statTempMax.textContent = tCount ? formatTemp(tMax) : '—';
+        el.statTempMaxTime.textContent = tCount ? formatDateTime(tMaxTs) : '—';
+        el.statTempMin.textContent = tCount ? formatTemp(tMin) : '—';
+        el.statTempMinTime.textContent = tCount ? formatDateTime(tMinTs) : '—';
+        el.statTempAvg.textContent = tCount ? formatTemp(tSum / tCount) : '—';
+
+        el.statHumMax.textContent = hCount ? formatHum(hMax) : '—';
+        el.statHumMaxTime.textContent = hCount ? formatDateTime(hMaxTs) : '—';
+        el.statHumMin.textContent = hCount ? formatHum(hMin) : '—';
+        el.statHumMinTime.textContent = hCount ? formatDateTime(hMinTs) : '—';
+        el.statHumAvg.textContent = hCount ? formatHum(hSum / hCount) : '—';
+
+        const spanMs = recs[recs.length - 1].ts - recs[0].ts;
+        const spanText = formatDuration(spanMs);
+        el.statCount.textContent = recs.length.toLocaleString();
+        el.statSpan.textContent = spanText;
+
+        el.statInterval.textContent = state.intervalLabel.replace(' interval', '');
+        el.statIntervalSub.textContent = state.intervalLabel;
+
+        el.rangeSummary.innerHTML =
+          `<span>Showing <strong>${recs.length.toLocaleString()}</strong> of ${state.mergedRecords.length.toLocaleString()} readings (${spanText})</span>`;
+      }
+
+      /* ===========================
+       * Interactive HTML5 Canvas Chart Renderer
+       * =========================== */
+      const chartInstances = {};
+
+      function downsampleForDisplay(points, maxPoints) {
+        if (points.length <= maxPoints) return points;
+        // Bucket min/max preserving peaks & valleys
+        const bucketSize = points.length / (maxPoints / 2);
+        const out = [];
+        out.push(points[0]);
+        for (let i = 1; i < points.length - 1; i += bucketSize) {
+          const start = Math.floor(i);
+          const end = Math.min(points.length - 1, Math.floor(i + bucketSize));
+          let minP = points[start], maxP = points[start];
+          for (let j = start + 1; j < end; j++) {
+            if (points[j].v < minP.v) minP = points[j];
+            if (points[j].v > maxP.v) maxP = points[j];
+          }
+          if (minP.ts <= maxP.ts) {
+            out.push(minP);
+            if (maxP !== minP) out.push(maxP);
+          } else {
+            out.push(maxP);
+            if (minP !== maxP) out.push(minP);
+          }
+        }
+        out.push(points[points.length - 1]);
+        return out;
+      }
+
+      function renderChart(config) {
+        const {
+          id, canvas, tooltip, tooltipVal, tooltipTime,
+          rawPoints, color, fillColor, unitSuffix, metaEl, hoverIndex
+        } = config;
+
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const width = Math.max(200, Math.floor(rect.width));
+        const height = Math.max(180, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const pad = { top: 18, right: 18, bottom: 32, left: 54 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+
+        if (rawPoints.length === 0) {
+          ctx.fillStyle = '#9aabba';
+          ctx.font = '14px ' + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = 'center';
+          ctx.fillText('No valid readings in selected range', width / 2, height / 2);
+          metaEl.textContent = '0 readings';
+          tooltip.classList.remove('visible');
+          chartInstances[id] = null;
+          return;
+        }
+
+        // Visual downsampling only for rendering
+        const maxDisplay = Math.max(250, Math.floor(plotW * 1.4));
+        const pts = downsampleForDisplay(rawPoints, maxDisplay);
+
+        metaEl.textContent = pts.length < rawPoints.length
+          ? `${rawPoints.length.toLocaleString()} readings (displaying ${pts.length.toLocaleString()} peaks)`
+          : `${rawPoints.length.toLocaleString()} readings`;
+
+        const minTs = pts[0].ts;
+        const maxTs = pts[pts.length - 1].ts;
+        const spanTs = Math.max(1, maxTs - minTs);
+
+        let minV = Infinity, maxV = -Infinity;
+        for (const p of pts) {
+          if (p.v < minV) minV = p.v;
+          if (p.v > maxV) maxV = p.v;
+        }
+        const rawSpan = maxV - minV;
+        const padV = rawSpan === 0 ? 1 : rawSpan * 0.12;
+        const yMin = minV - padV;
+        const yMax = maxV + padV;
+        const ySpan = Math.max(0.001, yMax - yMin);
+
+        const xOf = ts => pad.left + ((ts - minTs) / spanTs) * plotW;
+        const yOf = v => pad.top + (1 - (v - yMin) / ySpan) * plotH;
+
+        // Horizontal grid & Y-axis labels
+        const yTicks = 5;
+        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i <= yTicks; i++) {
+          const val = yMin + (ySpan * i) / yTicks;
+          const y = yOf(val);
+          ctx.strokeStyle = '#243140';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = '#9aabba';
+          ctx.fillText(val.toFixed(1) + unitSuffix, pad.left - 8, y);
+        }
+
+        // Vertical grid & X-axis labels
+        const xTicks = width < 520 ? 3 : 6;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let i = 0; i <= xTicks; i++) {
+          const ts = minTs + (spanTs * i) / xTicks;
+          const x = xOf(ts);
+          ctx.strokeStyle = 'rgba(44, 57, 73, 0.55)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#9aabba';
+          ctx.fillText(formatAxisDate(ts, spanTs), x, pad.top + plotH + 8);
+        }
+
+        // Area gradient fill
+        const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+        grad.addColorStop(0, fillColor);
+        grad.addColorStop(1, 'rgba(16, 21, 29, 0)');
+
+        ctx.beginPath();
+        ctx.moveTo(xOf(pts[0].ts), pad.top + plotH);
+        for (let i = 0; i < pts.length; i++) {
+          ctx.lineTo(xOf(pts[i].ts), yOf(pts[i].v));
+        }
+        ctx.lineTo(xOf(pts[pts.length - 1].ts), pad.top + plotH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Main line
+        ctx.beginPath();
+        for (let i = 0; i < pts.length; i++) {
+          const x = xOf(pts[i].ts);
+          const y = yOf(pts[i].v);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Hover crosshair & tooltip
+        if (hoverIndex !== null && hoverIndex >= 0 && hoverIndex < pts.length) {
+          const hp = pts[hoverIndex];
+          const hx = xOf(hp.ts);
+          const hy = yOf(hp.v);
+
+          ctx.strokeStyle = 'rgba(237, 243, 248, 0.35)';
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.top);
+          ctx.lineTo(hx, pad.top + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.beginPath();
+          ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#10151d';
+          ctx.stroke();
+
+          tooltipVal.textContent = hp.v.toFixed(1) + unitSuffix;
+          tooltipVal.style.color = color;
+          tooltipTime.textContent = formatDateTime(hp.ts);
+
+          // Keep tooltip inside horizontal bounds
+          const clampedX = Math.max(76, Math.min(width - 76, hx));
+          const tipY = Math.max(52, hy - 12);
+          tooltip.style.left = clampedX + 'px';
+          tooltip.style.top = tipY + 'px';
+          tooltip.classList.add('visible');
+        } else {
+          tooltip.classList.remove('visible');
+        }
+
+        // Save metadata for pointer hit-testing
+        chartInstances[id] = { config, pts, pad, plotW, minTs, spanTs, xOf };
+      }
+
+      function drawAllCharts(hoverTemp = null, hoverHum = null) {
+        const recs = state.filteredRecords;
+        const tempPoints = [];
+        const humPoints = [];
+
+        for (let i = 0; i < recs.length; i++) {
+          const r = recs[i];
+          if (Number.isFinite(r.tempC)) {
+            tempPoints.push({ ts: r.ts, v: convertTemp(r.tempC) });
+          }
+          if (Number.isFinite(r.hum)) {
+            humPoints.push({ ts: r.ts, v: r.hum });
+          }
+        }
+
+        renderChart({
+          id: 'temp',
+          canvas: el.tempCanvas,
+          tooltip: el.tempTooltip,
+          tooltipVal: el.tempTooltipVal,
+          tooltipTime: el.tempTooltipTime,
+          rawPoints: tempPoints,
+          color: '#62b6ff',
+          fillColor: 'rgba(98, 182, 255, 0.22)',
+          unitSuffix: '°' + state.displayUnit,
+          metaEl: el.tempChartMeta,
+          hoverIndex: hoverTemp
+        });
+
+        if (state.showHumidity) {
+          renderChart({
+            id: 'hum',
+            canvas: el.humCanvas,
+            tooltip: el.humTooltip,
+            tooltipVal: el.humTooltipVal,
+            tooltipTime: el.humTooltipTime,
+            rawPoints: humPoints,
+            color: '#70d6a2',
+            fillColor: 'rgba(112, 214, 162, 0.20)',
+            unitSuffix: '%',
+            metaEl: el.humChartMeta,
+            hoverIndex: hoverHum
+          });
+        }
+      }
+
+      function attachChartPointer(canvas, chartId) {
+        const handleMove = (clientX) => {
+          const inst = chartInstances[chartId];
+          if (!inst || inst.pts.length === 0) return;
+
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          const clampedX = Math.max(inst.pad.left, Math.min(inst.pad.left + inst.plotW, x));
+          const targetTs = inst.minTs + ((clampedX - inst.pad.left) / inst.plotW) * inst.spanTs;
+
+          // Binary search for nearest point
+          const pts = inst.pts;
+          let lo = 0, hi = pts.length - 1;
+          while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (pts[mid].ts < targetTs) lo = mid + 1;
+            else hi = mid;
+          }
+          let idx = lo;
+          if (idx > 0 && Math.abs(pts[idx - 1].ts - targetTs) < Math.abs(pts[idx].ts - targetTs)) {
+            idx = idx - 1;
+          }
+
+          renderChart({ ...inst.config, hoverIndex: idx });
+        };
+
+        const handleLeave = () => {
+          const inst = chartInstances[chartId];
+          if (!inst) return;
+          renderChart({ ...inst.config, hoverIndex: null });
+        };
+
+        canvas.addEventListener('mousemove', e => handleMove(e.clientX));
+        canvas.addEventListener('mouseleave', handleLeave);
+        canvas.addEventListener('touchstart', e => {
+          if (e.touches.length) handleMove(e.touches[0].clientX);
+        }, { passive: true });
+        canvas.addEventListener('touchmove', e => {
+          if (e.touches.length) handleMove(e.touches[0].clientX);
+        }, { passive: true });
+      }
+
+      attachChartPointer(el.tempCanvas, 'temp');
+      attachChartPointer(el.humCanvas, 'hum');
+
+      /* ===========================
+       * File Handling
+       * =========================== */
+      function getImportMode() {
+        const checked = document.querySelector('input[name="importMode"]:checked');
+        return checked ? checked.value : 'append';
+      }
+
+      async function handleFiles(fileList) {
+        const csvFiles = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.csv') || f.type.includes('csv') || f.type === 'text/plain');
+        if (csvFiles.length === 0) {
+          showNotice('Please select one or more .csv files.', 'error');
+          return;
+        }
+
+        const mode = state.files.length > 0 ? getImportMode() : 'replace';
+        const newlyAdded = [];
+        let errors = 0;
+
+        for (const file of csvFiles) {
+          try {
+            const text = await file.text();
+            const { headers, dataRows } = parseCSV(text);
+            if (!headers.length || !dataRows.length) {
+              errors++;
+              continue;
+            }
+            const mapping = detectColumns(headers);
+            const fileObj = {
+              id: state.nextFileId++,
+              name: file.name,
+              headers,
+              dataRows,
+              mapping,
+              records: [],
+              validCount: 0,
+              skippedCount: 0
+            };
+            extractRecordsFromFile(fileObj);
+            newlyAdded.push(fileObj);
+          } catch (err) {
+            console.error('Failed to read CSV:', err);
+            errors++;
+          }
+        }
+
+        if (newlyAdded.length === 0) {
+          showNotice('Could not parse valid rows from the selected CSV file(s).', 'error');
+          return;
+        }
+
+        // Adopt source temp unit if replacing
+        if (mode === 'replace') {
+          state.files = newlyAdded;
+          state.displayUnit = newlyAdded[0].mapping.tempUnit;
+          el.unitC.classList.toggle('active', state.displayUnit === 'C');
+          el.unitF.classList.toggle('active', state.displayUnit === 'F');
+        } else {
+          state.files.push(...newlyAdded);
+        }
+
+        rebuildMergedData(true);
+
+        const totalValid = newlyAdded.reduce((s, f) => s + f.validCount, 0);
+        const actionWord = mode === 'replace' ? 'Loaded' : 'Merged';
+        const errText = errors ? ` (${errors} unreadable file skipped)` : '';
+        showNotice(`${actionWord} ${newlyAdded.length} file(s) with ${totalValid.toLocaleString()} readings${errText}.`, 'success');
+      }
+
+      /* ===========================
+       * Event Listeners
+       * =========================== */
+      el.noticeClose.addEventListener('click', hideNotice);
+
+      el.browseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        el.fileInput.value = '';
+        el.fileInput.click();
+      });
+
+      el.dropzone.addEventListener('click', (e) => {
+        if (e.target.closest('.mode-group') || e.target.closest('a')) return;
+        el.fileInput.value = '';
+        el.fileInput.click();
+      });
+
+      el.dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el.fileInput.value = '';
+          el.fileInput.click();
+        }
+      });
+
+      el.fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          handleFiles(e.target.files);
+        }
+      });
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        el.dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.dropzone.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evt => {
+        el.dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.dropzone.classList.remove('dragover');
+        });
+      });
+
+      el.dropzone.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+
+      el.dedupeCheck.addEventListener('change', () => {
+        if (state.files.length) rebuildMergedData(false);
+      });
+
+      el.applyMappingBtn.addEventListener('click', () => {
+        const newMapping = {
+          timestampIdx: parseInt(el.mapTimestamp.value, 10),
+          timeOnlyIdx: parseInt(el.mapTimeOnly.value, 10),
+          tempIdx: parseInt(el.mapTemp.value, 10),
+          tempUnit: el.mapTempUnit.value,
+          humIdx: parseInt(el.mapHum.value, 10)
+        };
+
+        for (const f of state.files) {
+          f.mapping = { ...newMapping };
+          extractRecordsFromFile(f);
+        }
+        rebuildMergedData(true);
+        showNotice('Applied custom column mapping to loaded files.', 'info');
+      });
+
+      el.showHumidityToggle.addEventListener('change', () => {
+        state.showHumidity = el.showHumidityToggle.checked;
+        applyHumidityVisibility();
+      });
+
+      el.unitC.addEventListener('click', () => {
+        state.displayUnit = 'C';
+        el.unitC.classList.add('active');
+        el.unitF.classList.remove('active');
+        el.unitC.setAttribute('aria-pressed', 'true');
+        el.unitF.setAttribute('aria-pressed', 'false');
+        updateStats();
+        drawAllCharts();
+      });
+
+      el.unitF.addEventListener('click', () => {
+        state.displayUnit = 'F';
+        el.unitF.classList.add('active');
+        el.unitC.classList.remove('active');
+        el.unitF.setAttribute('aria-pressed', 'true');
+        el.unitC.setAttribute('aria-pressed', 'false');
+        updateStats();
+        drawAllCharts();
+      });
+
+      el.applyRangeBtn.addEventListener('click', () => {
+        const s = el.startInput.value ? new Date(el.startInput.value).getTime() : null;
+        const e = el.endInput.value ? new Date(el.endInput.value).getTime() : null;
+        if (s !== null && e !== null && s > e) {
+          showNotice('Start date & time must be before End date & time.', 'error');
+          return;
+        }
+        state.rangeStart = s;
+        state.rangeEnd = e;
+        applyRangeFilter();
+      });
+
+      el.fullRangeBtn.addEventListener('click', () => {
+        if (!state.mergedRecords.length) return;
+        state.rangeStart = state.mergedRecords[0].ts;
+        state.rangeEnd = state.mergedRecords[state.mergedRecords.length - 1].ts;
+        el.startInput.value = toDatetimeLocalValue(state.rangeStart);
+        el.endInput.value = toDatetimeLocalValue(state.rangeEnd);
+        applyRangeFilter();
+      });
+
+      el.clearAllBtn.addEventListener('click', () => {
+        state.files = [];
+        state.mergedRecords = [];
+        state.filteredRecords = [];
+        state.rangeStart = null;
+        state.rangeEnd = null;
+        updateUIState();
+        showNotice('Cleared all loaded CSV datasets.', 'info');
+      });
+
+      // Responsive canvas redraw on window resize
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        if (!state.filteredRecords.length) return;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => drawAllCharts(), 80);
+      });
+    })();
+  </script>
+</body>
+</html>
