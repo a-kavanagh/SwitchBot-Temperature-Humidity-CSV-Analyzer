@@ -326,6 +326,13 @@
       margin-bottom: 12px;
     }
 
+    .panel-header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
     .panel-title {
       margin: 0;
       font-size: 0.98rem;
@@ -517,6 +524,126 @@
     .file-meta {
       color: var(--muted);
       font-size: 0.8rem;
+    }
+
+    .series-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .series-check-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .color-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      margin: 2px 0 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .legend-toggle-btn:hover {
+      background: var(--panel-hover);
+      border-color: #3f5269;
+    }
+
+    .legend-toggle-btn.is-hidden {
+      opacity: 0.48;
+      background: rgba(16, 21, 29, 0.45);
+      border-style: dashed;
+    }
+
+    .legend-toggle-btn.is-hidden .legend-label-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .legend-check-box {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid #536882;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      line-height: 1;
+      background: var(--panel);
+      color: #09131f;
+      flex-shrink: 0;
+    }
+
+    .legend-toggle-btn:not(.is-hidden) .legend-check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .tooltip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .tooltip-series {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tooltip-row-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
     }
 
     /* Column Mapping (Collapsible) */
@@ -759,7 +886,7 @@
         </p>
       </div>
       <div class="header-actions hidden" id="headerActions">
-        <a href="https://github.com/a-kavanagh/SwitchBot-Temperature-Humidity-CSV-Analyzer/blob/main/InsideCoop_e4484023ae355c47_20260101_20261223.csv" target="_blank" rel="noopener noreferrer" class="btn btn-sm" title="Download real sample CSV from GitHub">Download Sample Data</a>
+        <a href="https://github.com/a-kavanagh/SwitchBot-Temperature-Humidity-CSV-Analyzer/tree/main/sample%20csvs" target="_blank" rel="noopener noreferrer" class="btn btn-sm" title="Browse sample CSVs on GitHub">Download Sample Data</a>
         <label class="switch-toggle" for="showHumidityToggle" title="Show or hide humidity statistics and chart">
           <input type="checkbox" id="showHumidityToggle">
           <span class="switch-track" aria-hidden="true"></span>
@@ -800,14 +927,11 @@
         </div>
         <div class="dropzone-controls" id="dropzoneControls">
           <div class="mode-group hidden" id="mergeModeGroup" title="How to handle newly uploaded files">
-            <label><input type="radio" name="importMode" value="append" checked> Append / Merge</label>
-            <label><input type="radio" name="importMode" value="replace"> Replace</label>
-            <label style="margin-left:4px;border-left:1px solid var(--line);padding-left:8px;">
-              <input type="checkbox" id="dedupeCheck" checked> Dedupe timestamps
-            </label>
+            <label><input type="radio" name="importMode" value="append" checked> Add Series</label>
+            <label><input type="radio" name="importMode" value="replace"> Replace All</label>
           </div>
           <button type="button" class="btn-primary" id="browseBtn">Select CSV File(s)</button>
-          <a href="https://github.com/a-kavanagh/SwitchBot-Temperature-Humidity-CSV-Analyzer/blob/main/InsideCoop_e4484023ae355c47_20260101_20261223.csv" target="_blank" rel="noopener noreferrer" class="btn" title="Download real sample CSV from GitHub">Download Sample Data</a>
+          <a href="https://github.com/a-kavanagh/SwitchBot-Temperature-Humidity-CSV-Analyzer/tree/main/sample%20csvs" target="_blank" rel="noopener noreferrer" class="btn" title="Browse sample CSVs on GitHub">Download Sample Data</a>
         </div>
       </div>
 
@@ -866,6 +990,7 @@
           </div>
           <div class="filter-actions">
             <button type="button" class="btn-primary" id="applyRangeBtn">Apply Range</button>
+            <button type="button" id="resetZoomBtn" disabled>Reset Graph Zoom</button>
             <button type="button" id="fullRangeBtn">Full Range</button>
           </div>
           <div class="range-summary" id="rangeSummary"></div>
@@ -935,13 +1060,17 @@
             <span style="display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--accent);"></span>
             Temperature (<span id="chartTempUnitLabel">&deg;C</span>)
           </h2>
-          <span class="panel-meta" id="tempChartMeta">&mdash;</span>
+          <div class="panel-header-right">
+            <span class="panel-meta" id="tempChartMeta">&mdash;</span>
+            <button type="button" class="btn-sm chart-reset-zoom-btn" disabled>Reset Graph Zoom</button>
+          </div>
         </div>
+        <div class="chart-legend" id="tempLegend"></div>
         <div class="chart-wrap">
           <canvas id="tempCanvas" class="chart-canvas"></canvas>
           <div id="tempTooltip" class="chart-tooltip">
-            <div class="tooltip-val" id="tempTooltipVal"></div>
-            <div class="tooltip-time" id="tempTooltipTime"></div>
+            <div class="tooltip-time" id="tempTooltipTime" style="margin-bottom:4px;border-bottom:1px solid var(--line);padding-bottom:3px;"></div>
+            <div id="tempTooltipVal"></div>
           </div>
         </div>
       </section>
@@ -953,13 +1082,17 @@
             <span style="display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--green);"></span>
             Relative Humidity (% RH)
           </h2>
-          <span class="panel-meta" id="humChartMeta">&mdash;</span>
+          <div class="panel-header-right">
+            <span class="panel-meta" id="humChartMeta">&mdash;</span>
+            <button type="button" class="btn-sm chart-reset-zoom-btn" disabled>Reset Graph Zoom</button>
+          </div>
         </div>
+        <div class="chart-legend" id="humLegend"></div>
         <div class="chart-wrap">
           <canvas id="humCanvas" class="chart-canvas"></canvas>
           <div id="humTooltip" class="chart-tooltip">
-            <div class="tooltip-val" id="humTooltipVal"></div>
-            <div class="tooltip-time" id="humTooltipTime"></div>
+            <div class="tooltip-time" id="humTooltipTime" style="margin-bottom:4px;border-bottom:1px solid var(--line);padding-bottom:3px;"></div>
+            <div id="humTooltipVal"></div>
           </div>
         </div>
       </section>
@@ -977,18 +1110,29 @@
       /* ===========================
        * Application State
        * =========================== */
+      const SERIES_PALETTE = [
+        '#3b82f6', // Blue
+        '#ef4444', // Red
+        '#10b981', // Emerald
+        '#f59e0b', // Amber
+        '#a855f7', // Purple
+        '#ec4899', // Pink
+        '#06b6d4', // Cyan
+        '#84cc16'  // Lime
+      ];
+
       const state = {
-        files: [],          // [{ id, name, rawRows, headers, mapping, records, validCount, skippedCount }]
+        files: [],          // [{ id, name, headers, dataRows, mapping, records, validCount, skippedCount, color, visible }]
         activeHeaders: [],  // Headers from the most recently loaded file (for mapping dropdowns)
-        mergedRecords: [],  // Sorted array of { ts: number, tempC: number, hum: number }
-        filteredRecords: [],
         displayUnit: 'C',   // 'C' | 'F'
         showHumidity: false,
         rangeStart: null,   // timestamp ms
         rangeEnd: null,     // timestamp ms
+        zoomHistory: [],    // [{ start, end }] stack of prior zoom/range states
         intervalLabel: '—',
         intervalMs: null,
-        nextFileId: 1
+        nextFileId: 1,
+        colorIndex: 0
       };
 
       /* ===========================
@@ -1009,7 +1153,6 @@
         dropzoneTitle: document.getElementById('dropzoneTitle'),
         dropzoneDesc: document.getElementById('dropzoneDesc'),
         mergeModeGroup: document.getElementById('mergeModeGroup'),
-        dedupeCheck: document.getElementById('dedupeCheck'),
         browseBtn: document.getElementById('browseBtn'),
         fileList: document.getElementById('fileList'),
         mappingPanel: document.getElementById('mappingPanel'),
@@ -1024,6 +1167,8 @@
         startInput: document.getElementById('startInput'),
         endInput: document.getElementById('endInput'),
         applyRangeBtn: document.getElementById('applyRangeBtn'),
+        resetZoomBtn: document.getElementById('resetZoomBtn'),
+        chartResetZoomBtns: Array.from(document.querySelectorAll('.chart-reset-zoom-btn')),
         fullRangeBtn: document.getElementById('fullRangeBtn'),
         rangeSummary: document.getElementById('rangeSummary'),
         statTempMax: document.getElementById('statTempMax'),
@@ -1046,6 +1191,8 @@
         chartTempUnitLabel: document.getElementById('chartTempUnitLabel'),
         tempChartMeta: document.getElementById('tempChartMeta'),
         humChartMeta: document.getElementById('humChartMeta'),
+        tempLegend: document.getElementById('tempLegend'),
+        humLegend: document.getElementById('humLegend'),
         tempCanvas: document.getElementById('tempCanvas'),
         humCanvas: document.getElementById('humCanvas'),
         tempTooltip: document.getElementById('tempTooltip'),
@@ -1140,7 +1287,6 @@
        * Supports BOM, quoted fields, escaped quotes, CRLF/LF/CR, trailing blank lines
        * =========================== */
       function parseCSV(text) {
-        // Strip UTF-8 BOM if present
         if (text.charCodeAt(0) === 0xFEFF) {
           text = text.slice(1);
         }
@@ -1186,7 +1332,6 @@
           }
         }
 
-        // Flush final row
         row.push(field.trim());
         if (row.some(c => c !== '')) {
           rows.push(row);
@@ -1196,7 +1341,6 @@
           return { headers: [], dataRows: [] };
         }
 
-        // Skip possible SwitchBot metadata rows before the real header if first row has 1 cell
         let headerIdx = 0;
         while (headerIdx < Math.min(5, rows.length - 1) && rows[headerIdx].length < 2) {
           headerIdx++;
@@ -1219,7 +1363,6 @@
         let humIdx = -1;
         let tempUnit = 'C';
 
-        // 1. Detect Temperature
         for (let i = 0; i < lower.length; i++) {
           const h = lower[i];
           if (/(temp|temperature|℃|°c|celsius|℉|°f|fahrenheit|\([cf]\))/i.test(h)) {
@@ -1229,7 +1372,6 @@
           }
         }
 
-        // 2. Detect Humidity
         for (let i = 0; i < lower.length; i++) {
           const h = lower[i];
           if (i === tempIdx) continue;
@@ -1239,7 +1381,6 @@
           }
         }
 
-        // 3. Detect Timestamp / Date / Time
         const combinedIdx = lower.findIndex(h => /(timestamp|datetime|date\s*time|date\s*&\s*time|date\/time)/i.test(h));
         if (combinedIdx !== -1) {
           timestampIdx = combinedIdx;
@@ -1254,12 +1395,10 @@
           } else if (timeIdx !== -1) {
             timestampIdx = timeIdx;
           } else {
-            // Fallback: first column not used by temp/hum
             timestampIdx = lower.findIndex((_, i) => i !== tempIdx && i !== humIdx);
           }
         }
 
-        // Fallback for temp/hum if missing
         if (tempIdx === -1) {
           tempIdx = lower.findIndex((_, i) => i !== timestampIdx && i !== timeOnlyIdx && i !== humIdx);
         }
@@ -1280,17 +1419,14 @@
           raw = raw + ' ' + timeStr.trim();
         }
 
-        // Try direct ISO / native parse for YYYY-MM-DD or YYYY/MM/DD
         let m;
 
-        // YYYY-MM-DD HH:mm(:ss) or YYYY/MM/DD HH:mm(:ss)
         m = raw.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
         if (m) {
           const d = new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
           return d.getTime();
         }
 
-        // MM/DD/YYYY or DD/MM/YYYY with optional time & AM/PM
         m = raw.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s*(AM|PM)?)?/i);
         if (m) {
           let p1 = +m[1];
@@ -1304,7 +1440,6 @@
           if (ampm === 'PM' && hour < 12) hour += 12;
           if (ampm === 'AM' && hour === 12) hour = 0;
 
-          // Disambiguate DD/MM vs MM/DD
           let month, day;
           if (p1 > 12 && p2 <= 12) {
             day = p1;
@@ -1317,7 +1452,6 @@
           return d.getTime();
         }
 
-        // Fallback to native Date.parse
         const parsed = Date.parse(raw);
         return Number.isFinite(parsed) ? parsed : NaN;
       }
@@ -1326,7 +1460,6 @@
         if (val === undefined || val === null) return NaN;
         const cleaned = String(val).replace(/[^\d.,-]/g, '').trim();
         if (!cleaned) return NaN;
-        // Handle comma decimals if only one comma and no dot
         const normalized = cleaned.includes('.') ? cleaned.replace(/,/g, '') : cleaned.replace(',', '.');
         const num = parseFloat(normalized);
         return Number.isFinite(num) ? num : NaN;
@@ -1391,7 +1524,6 @@
         const median = deltas[Math.floor(deltas.length / 2)];
         const minSec = Math.round(median / 1000);
 
-        // Check consistency (within 25% of median for most points)
         const closeCount = deltas.filter(d => Math.abs(d - median) <= median * 0.25).length;
         const isRegular = closeCount / deltas.length >= 0.7;
 
@@ -1414,41 +1546,117 @@
       }
 
       /* ===========================
-       * Merging & UI Refresh
+       * Zoom & Range Helpers
        * =========================== */
-      function rebuildMergedData(resetRange = false) {
-        const dedupe = el.dedupeCheck.checked;
-        let combined = [];
+      function getAnchorRange() {
+        const firstValid = state.files.find(f => f.records.length > 0);
+        if (!firstValid) return null;
+        return {
+          start: firstValid.records[0].ts,
+          end: firstValid.records[firstValid.records.length - 1].ts
+        };
+      }
 
-        for (const f of state.files) {
-          combined.push(...f.records);
+      function isZoomed() {
+        const anchor = getAnchorRange();
+        if (!anchor || state.rangeStart === null || state.rangeEnd === null) return false;
+        return state.rangeStart > anchor.start || state.rangeEnd < anchor.end;
+      }
+
+      function syncZoomControls() {
+        const canUndoOrReset = state.zoomHistory.length > 0 || isZoomed();
+        el.resetZoomBtn.disabled = !canUndoOrReset;
+        for (const btn of el.chartResetZoomBtns) {
+          btn.disabled = !canUndoOrReset;
         }
+      }
 
-        combined.sort((a, b) => a.ts - b.ts);
-
-        if (dedupe && combined.length > 1) {
-          const deduped = [combined[0]];
-          for (let i = 1; i < combined.length; i++) {
-            if (combined[i].ts !== deduped[deduped.length - 1].ts) {
-              deduped.push(combined[i]);
-            }
+      function setZoomRange(newStart, newEnd, recordHistory = true) {
+        if (recordHistory && state.rangeStart !== null && state.rangeEnd !== null) {
+          const prev = state.zoomHistory[state.zoomHistory.length - 1];
+          if (!prev || prev.start !== state.rangeStart || prev.end !== state.rangeEnd) {
+            state.zoomHistory.push({ start: state.rangeStart, end: state.rangeEnd });
           }
-          combined = deduped;
+        }
+        state.rangeStart = newStart;
+        state.rangeEnd = newEnd;
+        if (state.rangeStart !== null) el.startInput.value = toDatetimeLocalValue(state.rangeStart);
+        if (state.rangeEnd !== null) el.endInput.value = toDatetimeLocalValue(state.rangeEnd);
+        syncZoomControls();
+        applyRangeFilter();
+      }
+
+      function undoLastZoom() {
+        if (state.zoomHistory.length > 0) {
+          const prev = state.zoomHistory.pop();
+          state.rangeStart = prev.start;
+          state.rangeEnd = prev.end;
+          if (state.rangeStart !== null) el.startInput.value = toDatetimeLocalValue(state.rangeStart);
+          if (state.rangeEnd !== null) el.endInput.value = toDatetimeLocalValue(state.rangeEnd);
+          syncZoomControls();
+          applyRangeFilter();
+          showNotice('Undid last zoom step.', 'info');
+          return true;
         }
 
-        state.mergedRecords = combined;
+        if (isZoomed()) {
+          resetGraphZoom(false);
+          return true;
+        }
+        return false;
+      }
 
-        const intervalInfo = detectInterval(combined);
+      function resetGraphZoom(silent = false) {
+        const anchor = getAnchorRange();
+        if (!anchor) return;
+        state.zoomHistory = [];
+        state.rangeStart = anchor.start;
+        state.rangeEnd = anchor.end;
+        el.startInput.value = toDatetimeLocalValue(state.rangeStart);
+        el.endInput.value = toDatetimeLocalValue(state.rangeEnd);
+        syncZoomControls();
+        applyRangeFilter();
+        if (!silent) {
+          showNotice('Reset graph zoom to full range.', 'info');
+        }
+      }
+
+      /* ===========================
+       * Series & UI Refresh
+       * =========================== */
+      function getVisibleFiles() {
+        return state.files.filter(f => f.visible && f.records.length > 0);
+      }
+
+      function toggleSeriesVisibility(fileObj, nextVisible) {
+        fileObj.visible = typeof nextVisible === 'boolean' ? nextVisible : !fileObj.visible;
+        updateUIState();
+        applyRangeFilter();
+      }
+
+      function rebuildSeriesData(resetRange = false) {
+        for (const f of state.files) {
+          f.records.sort((a, b) => a.ts - b.ts);
+        }
+
+        const visible = getVisibleFiles();
+        const refRecords = visible.length ? visible[0].records : [];
+        const intervalInfo = detectInterval(refRecords);
         state.intervalLabel = intervalInfo.label;
         state.intervalMs = intervalInfo.ms;
 
-        if (combined.length > 0 && (resetRange || state.rangeStart === null || state.rangeEnd === null)) {
-          state.rangeStart = combined[0].ts;
-          state.rangeEnd = combined[combined.length - 1].ts;
-          el.startInput.value = toDatetimeLocalValue(state.rangeStart);
-          el.endInput.value = toDatetimeLocalValue(state.rangeEnd);
+        if (state.files.length > 0 && (resetRange || state.rangeStart === null || state.rangeEnd === null)) {
+          const anchor = getAnchorRange();
+          if (anchor) {
+            state.zoomHistory = [];
+            state.rangeStart = anchor.start;
+            state.rangeEnd = anchor.end;
+            el.startInput.value = toDatetimeLocalValue(state.rangeStart);
+            el.endInput.value = toDatetimeLocalValue(state.rangeEnd);
+          }
         }
 
+        syncZoomControls();
         updateUIState();
         applyRangeFilter();
       }
@@ -1459,14 +1667,14 @@
         el.humSectionLabel.classList.toggle('hidden', !visible);
         el.humStatsGrid.classList.toggle('hidden', !visible);
         el.humChartSection.classList.toggle('hidden', !visible);
-        if (visible && state.filteredRecords.length > 0) {
+        if (visible && state.files.length > 0) {
           drawAllCharts();
         }
       }
 
       function updateUIState() {
         const hasFiles = state.files.length > 0;
-        const hasRecords = state.mergedRecords.length > 0;
+        const hasRecords = state.files.some(f => f.records.length > 0);
 
         el.headerActions.classList.toggle('hidden', !hasRecords);
         el.mergeModeGroup.classList.toggle('hidden', !hasFiles);
@@ -1477,8 +1685,13 @@
         applyHumidityVisibility();
         if (!hasRecords) {
           el.headerSubtitle.innerHTML = '<span>Upload one or more SwitchBot CSV exports to inspect temperature &amp; humidity trends.</span>';
+        } else {
+          const visCount = getVisibleFiles().length;
+          el.headerSubtitle.innerHTML = `<span>Showing <strong>${visCount}</strong> of ${state.files.length} loaded CSV series &bull; Drag to zoom, right-click chart to undo zoom</span>`;
         }
         renderFileList();
+        renderLegends();
+        syncZoomControls();
         if (hasFiles) {
           populateMappingDropdowns();
         }
@@ -1493,15 +1706,35 @@
           const info = document.createElement('div');
           info.className = 'file-info';
 
+          const label = document.createElement('label');
+          label.className = 'series-check-label';
+          label.title = 'Toggle visibility on charts and stats';
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = f.visible;
+          checkbox.addEventListener('change', () => {
+            toggleSeriesVisibility(f, checkbox.checked);
+          });
+
+          const swatch = document.createElement('span');
+          swatch.className = 'color-swatch';
+          swatch.style.backgroundColor = f.color;
+
           const nameSpan = document.createElement('span');
           nameSpan.className = 'file-name';
           nameSpan.textContent = f.name;
+          if (!f.visible) nameSpan.style.opacity = '0.55';
+
+          label.appendChild(checkbox);
+          label.appendChild(swatch);
+          label.appendChild(nameSpan);
 
           const countBadge = document.createElement('span');
           countBadge.className = 'badge badge-accent';
           countBadge.textContent = `${f.validCount.toLocaleString()} valid`;
 
-          info.appendChild(nameSpan);
+          info.appendChild(label);
           info.appendChild(countBadge);
 
           if (f.skippedCount > 0) {
@@ -1517,7 +1750,7 @@
           rmBtn.textContent = 'Remove';
           rmBtn.addEventListener('click', () => {
             state.files = state.files.filter(x => x.id !== f.id);
-            rebuildMergedData(true);
+            rebuildSeriesData(state.files.length > 0 && state.rangeStart === null);
             showNotice(`Removed "${f.name}".`, 'info');
           });
 
@@ -1525,6 +1758,47 @@
           item.appendChild(rmBtn);
           el.fileList.appendChild(item);
         }
+      }
+
+      function renderLegends() {
+        const fillLegend = (container) => {
+          container.innerHTML = '';
+          if (state.files.length === 0) {
+            return;
+          }
+          for (const f of state.files) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'legend-toggle-btn' + (f.visible ? '' : ' is-hidden');
+            btn.setAttribute('aria-pressed', String(f.visible));
+            btn.title = f.visible ? `Hide "${f.name}"` : `Show "${f.name}"`;
+
+            const box = document.createElement('span');
+            box.className = 'legend-check-box';
+            box.setAttribute('aria-hidden', 'true');
+            box.textContent = f.visible ? '✓' : '';
+
+            const line = document.createElement('span');
+            line.className = 'legend-line';
+            line.style.backgroundColor = f.color;
+
+            const txt = document.createElement('span');
+            txt.className = 'legend-label-text';
+            txt.textContent = f.name;
+
+            btn.appendChild(box);
+            btn.appendChild(line);
+            btn.appendChild(txt);
+
+            btn.addEventListener('click', () => {
+              toggleSeriesVisibility(f, !f.visible);
+            });
+
+            container.appendChild(btn);
+          }
+        };
+        fillLegend(el.tempLegend);
+        fillLegend(el.humLegend);
       }
 
       function populateMappingDropdowns() {
@@ -1566,25 +1840,59 @@
       }
 
       function applyRangeFilter() {
-        if (state.mergedRecords.length === 0) return;
-
-        const start = state.rangeStart !== null ? state.rangeStart : -Infinity;
-        const end = state.rangeEnd !== null ? state.rangeEnd : Infinity;
-
-        state.filteredRecords = state.mergedRecords.filter(r => r.ts >= start && r.ts <= end);
+        if (state.files.length === 0) return;
 
         updateStats();
         drawAllCharts();
       }
 
       /* ===========================
-       * Summary Statistics (Computed on ALL readings in range)
+       * Summary Statistics (Computed on ALL visible readings in range)
        * =========================== */
       function updateStats() {
-        const recs = state.filteredRecords;
+        const start = state.rangeStart !== null ? state.rangeStart : -Infinity;
+        const end = state.rangeEnd !== null ? state.rangeEnd : Infinity;
+        const visible = getVisibleFiles();
         el.chartTempUnitLabel.textContent = '°' + state.displayUnit;
 
-        if (recs.length === 0) {
+        let tMax = -Infinity, tMaxTs = 0, tMaxName = '';
+        let tMin = Infinity, tMinTs = 0, tMinName = '';
+        let tSum = 0, tCount = 0;
+
+        let hMax = -Infinity, hMaxTs = 0;
+        let hMin = Infinity, hMinTs = 0;
+        let hSum = 0, hCount = 0;
+
+        let totalInRange = 0;
+        let totalAll = 0;
+        let earliestTs = Infinity;
+        let latestTs = -Infinity;
+
+        for (const f of visible) {
+          totalAll += f.records.length;
+          for (let i = 0; i < f.records.length; i++) {
+            const r = f.records[i];
+            if (r.ts < start || r.ts > end) continue;
+            totalInRange++;
+            if (r.ts < earliestTs) earliestTs = r.ts;
+            if (r.ts > latestTs) latestTs = r.ts;
+
+            if (Number.isFinite(r.tempC)) {
+              if (r.tempC > tMax) { tMax = r.tempC; tMaxTs = r.ts; tMaxName = f.name; }
+              if (r.tempC < tMin) { tMin = r.tempC; tMinTs = r.ts; tMinName = f.name; }
+              tSum += r.tempC;
+              tCount++;
+            }
+            if (Number.isFinite(r.hum)) {
+              if (r.hum > hMax) { hMax = r.hum; hMaxTs = r.ts; }
+              if (r.hum < hMin) { hMin = r.hum; hMinTs = r.ts; }
+              hSum += r.hum;
+              hCount++;
+            }
+          }
+        }
+
+        if (totalInRange === 0) {
           el.statTempMax.textContent = '—';
           el.statTempMaxTime.textContent = 'No readings';
           el.statTempMin.textContent = '—';
@@ -1597,38 +1905,21 @@
           el.statHumAvg.textContent = '—';
           el.statCount.textContent = '0';
           el.statSpan.textContent = '—';
-          el.rangeSummary.textContent = 'No readings in selected range.';
+          el.rangeSummary.textContent = visible.length === 0
+            ? 'No series visible — toggle a legend item above.'
+            : 'No readings in selected range.';
           return;
         }
 
-        let tMax = -Infinity, tMaxTs = 0;
-        let tMin = Infinity, tMinTs = 0;
-        let tSum = 0, tCount = 0;
-
-        let hMax = -Infinity, hMaxTs = 0;
-        let hMin = Infinity, hMinTs = 0;
-        let hSum = 0, hCount = 0;
-
-        for (let i = 0; i < recs.length; i++) {
-          const r = recs[i];
-          if (Number.isFinite(r.tempC)) {
-            if (r.tempC > tMax) { tMax = r.tempC; tMaxTs = r.ts; }
-            if (r.tempC < tMin) { tMin = r.tempC; tMinTs = r.ts; }
-            tSum += r.tempC;
-            tCount++;
-          }
-          if (Number.isFinite(r.hum)) {
-            if (r.hum > hMax) { hMax = r.hum; hMaxTs = r.ts; }
-            if (r.hum < hMin) { hMin = r.hum; hMinTs = r.ts; }
-            hSum += r.hum;
-            hCount++;
-          }
-        }
-
+        const multi = visible.length > 1;
         el.statTempMax.textContent = tCount ? formatTemp(tMax) : '—';
-        el.statTempMaxTime.textContent = tCount ? formatDateTime(tMaxTs) : '—';
+        el.statTempMaxTime.textContent = tCount
+          ? (multi ? `${formatDateTime(tMaxTs)} • ${tMaxName}` : formatDateTime(tMaxTs))
+          : '—';
         el.statTempMin.textContent = tCount ? formatTemp(tMin) : '—';
-        el.statTempMinTime.textContent = tCount ? formatDateTime(tMinTs) : '—';
+        el.statTempMinTime.textContent = tCount
+          ? (multi ? `${formatDateTime(tMinTs)} • ${tMinName}` : formatDateTime(tMinTs))
+          : '—';
         el.statTempAvg.textContent = tCount ? formatTemp(tSum / tCount) : '—';
 
         el.statHumMax.textContent = hCount ? formatHum(hMax) : '—';
@@ -1637,29 +1928,35 @@
         el.statHumMinTime.textContent = hCount ? formatDateTime(hMinTs) : '—';
         el.statHumAvg.textContent = hCount ? formatHum(hSum / hCount) : '—';
 
-        const spanMs = recs[recs.length - 1].ts - recs[0].ts;
+        const spanMs = Math.max(0, latestTs - earliestTs);
         const spanText = formatDuration(spanMs);
-        el.statCount.textContent = recs.length.toLocaleString();
-        el.statSpan.textContent = spanText;
+        el.statCount.textContent = totalInRange.toLocaleString();
+        el.statSpan.textContent = multi ? `${visible.length} series • ${spanText}` : spanText;
 
         el.statInterval.textContent = state.intervalLabel.replace(' interval', '');
         el.statIntervalSub.textContent = state.intervalLabel;
 
         el.rangeSummary.innerHTML =
-          `<span>Showing <strong>${recs.length.toLocaleString()}</strong> of ${state.mergedRecords.length.toLocaleString()} readings (${spanText})</span>`;
+          `<span>Showing <strong>${totalInRange.toLocaleString()}</strong> of ${totalAll.toLocaleString()} readings (${spanText})</span>`;
       }
 
       /* ===========================
-       * Interactive HTML5 Canvas Chart Renderer
+       * Interactive Multi-Series HTML5 Canvas Chart Renderer + Drag Zoom + Right-Click Undo
        * =========================== */
       const chartInstances = {};
 
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.substring(0, 2), 16);
+        const g = parseInt(clean.substring(2, 4), 16);
+        const b = parseInt(clean.substring(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
       function downsampleForDisplay(points, maxPoints) {
         if (points.length <= maxPoints) return points;
-        // Bucket min/max preserving peaks & valleys
         const bucketSize = points.length / (maxPoints / 2);
-        const out = [];
-        out.push(points[0]);
+        const out = [points[0]];
         for (let i = 1; i < points.length - 1; i += bucketSize) {
           const start = Math.floor(i);
           const end = Math.min(points.length - 1, Math.floor(i + bucketSize));
@@ -1680,10 +1977,26 @@
         return out;
       }
 
+      function findNearestPoint(pts, targetTs) {
+        if (!pts.length) return null;
+        let lo = 0, hi = pts.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (pts[mid].ts < targetTs) lo = mid + 1;
+          else hi = mid;
+        }
+        let idx = lo;
+        if (idx > 0 && Math.abs(pts[idx - 1].ts - targetTs) < Math.abs(pts[idx].ts - targetTs)) {
+          idx = idx - 1;
+        }
+        return pts[idx];
+      }
+
       function renderChart(config) {
         const {
           id, canvas, tooltip, tooltipVal, tooltipTime,
-          rawPoints, color, fillColor, unitSuffix, metaEl, hoverIndex
+          seriesList, unitSuffix, metaEl,
+          hoverTs = null, dragStartX = null, dragCurrentX = null
         } = config;
 
         const rect = canvas.parentElement.getBoundingClientRect();
@@ -1704,34 +2017,45 @@
         const plotW = width - pad.left - pad.right;
         const plotH = height - pad.top - pad.bottom;
 
-        if (rawPoints.length === 0) {
+        const nonEmpty = seriesList.filter(s => s.rawPoints.length > 0);
+        if (nonEmpty.length === 0) {
           ctx.fillStyle = '#9aabba';
           ctx.font = '14px ' + getComputedStyle(document.body).fontFamily;
           ctx.textAlign = 'center';
-          ctx.fillText('No valid readings in selected range', width / 2, height / 2);
+          ctx.fillText(
+            state.files.some(f => f.visible)
+              ? 'No valid readings in selected range'
+              : 'All series hidden — click a legend item above to show data',
+            width / 2,
+            height / 2
+          );
           metaEl.textContent = '0 readings';
           tooltip.classList.remove('visible');
           chartInstances[id] = null;
           return;
         }
 
-        // Visual downsampling only for rendering
         const maxDisplay = Math.max(250, Math.floor(plotW * 1.4));
-        const pts = downsampleForDisplay(rawPoints, maxDisplay);
-
-        metaEl.textContent = pts.length < rawPoints.length
-          ? `${rawPoints.length.toLocaleString()} readings (displaying ${pts.length.toLocaleString()} peaks)`
-          : `${rawPoints.length.toLocaleString()} readings`;
-
-        const minTs = pts[0].ts;
-        const maxTs = pts[pts.length - 1].ts;
-        const spanTs = Math.max(1, maxTs - minTs);
-
+        let totalRaw = 0;
+        let minTs = state.rangeStart !== null ? state.rangeStart : Infinity;
+        let maxTs = state.rangeEnd !== null ? state.rangeEnd : -Infinity;
         let minV = Infinity, maxV = -Infinity;
-        for (const p of pts) {
-          if (p.v < minV) minV = p.v;
-          if (p.v > maxV) maxV = p.v;
-        }
+
+        const prepared = nonEmpty.map(s => {
+          totalRaw += s.rawPoints.length;
+          const pts = downsampleForDisplay(s.rawPoints, maxDisplay);
+          if (state.rangeStart === null && pts[0].ts < minTs) minTs = pts[0].ts;
+          if (state.rangeEnd === null && pts[pts.length - 1].ts > maxTs) maxTs = pts[pts.length - 1].ts;
+          for (const p of pts) {
+            if (p.v < minV) minV = p.v;
+            if (p.v > maxV) maxV = p.v;
+          }
+          return { ...s, pts };
+        });
+
+        metaEl.textContent = `${nonEmpty.length} series • ${totalRaw.toLocaleString()} readings (drag to zoom, right-click to undo)`;
+
+        const spanTs = Math.max(1, maxTs - minTs);
         const rawSpan = maxV - minV;
         const padV = rawSpan === 0 ? 1 : rawSpan * 0.12;
         const yMin = minV - padV;
@@ -1741,7 +2065,6 @@
         const xOf = ts => pad.left + ((ts - minTs) / spanTs) * plotW;
         const yOf = v => pad.top + (1 - (v - yMin) / ySpan) * plotH;
 
-        // Horizontal grid & Y-axis labels
         const yTicks = 5;
         ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.textAlign = 'right';
@@ -1761,7 +2084,6 @@
           ctx.fillText(val.toFixed(1) + unitSuffix, pad.left - 8, y);
         }
 
-        // Vertical grid & X-axis labels
         const xTicks = width < 520 ? 3 : 6;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
@@ -1779,40 +2101,66 @@
           ctx.fillText(formatAxisDate(ts, spanTs), x, pad.top + plotH + 8);
         }
 
-        // Area gradient fill
-        const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
-        grad.addColorStop(0, fillColor);
-        grad.addColorStop(1, 'rgba(16, 21, 29, 0)');
-
+        ctx.save();
         ctx.beginPath();
-        ctx.moveTo(xOf(pts[0].ts), pad.top + plotH);
-        for (let i = 0; i < pts.length; i++) {
-          ctx.lineTo(xOf(pts[i].ts), yOf(pts[i].v));
+        ctx.rect(pad.left, pad.top, plotW, plotH);
+        ctx.clip();
+
+        if (prepared.length === 1) {
+          const s = prepared[0];
+          const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+          grad.addColorStop(0, hexToRgba(s.color, 0.22));
+          grad.addColorStop(1, 'rgba(16, 21, 29, 0)');
+          ctx.beginPath();
+          ctx.moveTo(xOf(s.pts[0].ts), pad.top + plotH);
+          for (let i = 0; i < s.pts.length; i++) {
+            ctx.lineTo(xOf(s.pts[i].ts), yOf(s.pts[i].v));
+          }
+          ctx.lineTo(xOf(s.pts[s.pts.length - 1].ts), pad.top + plotH);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
         }
-        ctx.lineTo(xOf(pts[pts.length - 1].ts), pad.top + plotH);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
 
-        // Main line
-        ctx.beginPath();
-        for (let i = 0; i < pts.length; i++) {
-          const x = xOf(pts[i].ts);
-          const y = yOf(pts[i].v);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+        for (const s of prepared) {
+          ctx.beginPath();
+          for (let i = 0; i < s.pts.length; i++) {
+            const x = xOf(s.pts[i].ts);
+            const y = yOf(s.pts[i].v);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = prepared.length > 1 ? 1.9 : 2.1;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
         }
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2;
-        ctx.lineJoin = 'round';
-        ctx.stroke();
 
-        // Hover crosshair & tooltip
-        if (hoverIndex !== null && hoverIndex >= 0 && hoverIndex < pts.length) {
-          const hp = pts[hoverIndex];
-          const hx = xOf(hp.ts);
-          const hy = yOf(hp.v);
+        const isDragging = dragStartX !== null && dragCurrentX !== null;
+        if (isDragging) {
+          const x1 = Math.max(pad.left, Math.min(pad.left + plotW, Math.min(dragStartX, dragCurrentX)));
+          const x2 = Math.max(pad.left, Math.min(pad.left + plotW, Math.max(dragStartX, dragCurrentX)));
+          const selW = x2 - x1;
+          ctx.fillStyle = 'rgba(98, 182, 255, 0.18)';
+          ctx.fillRect(x1, pad.top, selW, plotH);
+          ctx.strokeStyle = 'rgba(98, 182, 255, 0.78)';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x1, pad.top, selW, plotH);
 
+          const selStartTs = minTs + ((x1 - pad.left) / plotW) * spanTs;
+          const selEndTs = minTs + ((x2 - pad.left) / plotW) * spanTs;
+          tooltipTime.textContent = 'Zoom range';
+          tooltipVal.innerHTML = `<div class="tooltip-row-val" style="color:var(--accent);">${formatAxisDate(selStartTs, spanTs)} &rarr; ${formatAxisDate(selEndTs, spanTs)}</div>`;
+          const clampedX = Math.max(90, Math.min(width - 90, (x1 + x2) / 2));
+          tooltip.style.left = clampedX + 'px';
+          tooltip.style.top = (pad.top + 36) + 'px';
+          tooltip.classList.add('visible');
+        }
+
+        ctx.restore();
+
+        if (!isDragging && hoverTs !== null) {
+          const hx = xOf(hoverTs);
           ctx.strokeStyle = 'rgba(237, 243, 248, 0.35)';
           ctx.setLineDash([4, 4]);
           ctx.lineWidth = 1;
@@ -1822,45 +2170,73 @@
           ctx.stroke();
           ctx.setLineDash([]);
 
-          ctx.beginPath();
-          ctx.arc(hx, hy, 5, 0, Math.PI * 2);
-          ctx.fillStyle = color;
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = '#10151d';
-          ctx.stroke();
+          const rowsHtml = [];
+          let anchorY = pad.top + plotH / 2;
+          let minY = Infinity;
+          let displayTs = hoverTs;
 
-          tooltipVal.textContent = hp.v.toFixed(1) + unitSuffix;
-          tooltipVal.style.color = color;
-          tooltipTime.textContent = formatDateTime(hp.ts);
+          for (const s of prepared) {
+            const np = findNearestPoint(s.pts, hoverTs);
+            if (!np) continue;
+            const px = xOf(np.ts);
+            const py = yOf(np.v);
+            displayTs = np.ts;
+            if (py < minY) minY = py;
 
-          // Keep tooltip inside horizontal bounds
-          const clampedX = Math.max(76, Math.min(width - 76, hx));
-          const tipY = Math.max(52, hy - 12);
-          tooltip.style.left = clampedX + 'px';
-          tooltip.style.top = tipY + 'px';
-          tooltip.classList.add('visible');
-        } else {
+            ctx.beginPath();
+            ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.fill();
+            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = '#10151d';
+            ctx.stroke();
+
+            rowsHtml.push(
+              `<div class="tooltip-row">` +
+                `<span class="tooltip-series"><span class="color-swatch" style="background:${s.color};width:8px;height:8px;"></span>${s.name}</span>` +
+                `<span class="tooltip-row-val" style="color:${s.color};">${np.v.toFixed(1)}${unitSuffix}</span>` +
+              `</div>`
+            );
+          }
+
+          if (rowsHtml.length) {
+            if (Number.isFinite(minY)) anchorY = minY;
+            tooltipTime.textContent = formatDateTime(displayTs);
+            tooltipVal.innerHTML = rowsHtml.join('');
+            const clampedX = Math.max(95, Math.min(width - 95, hx));
+            const tipY = Math.max(56, anchorY - 12);
+            tooltip.style.left = clampedX + 'px';
+            tooltip.style.top = tipY + 'px';
+            tooltip.classList.add('visible');
+          } else {
+            tooltip.classList.remove('visible');
+          }
+        } else if (!isDragging) {
           tooltip.classList.remove('visible');
         }
 
-        // Save metadata for pointer hit-testing
-        chartInstances[id] = { config, pts, pad, plotW, minTs, spanTs, xOf };
+        chartInstances[id] = { config, pad, plotW, minTs, spanTs };
       }
 
-      function drawAllCharts(hoverTemp = null, hoverHum = null) {
-        const recs = state.filteredRecords;
-        const tempPoints = [];
-        const humPoints = [];
+      function drawAllCharts() {
+        const start = state.rangeStart !== null ? state.rangeStart : -Infinity;
+        const end = state.rangeEnd !== null ? state.rangeEnd : Infinity;
+        const visible = getVisibleFiles();
 
-        for (let i = 0; i < recs.length; i++) {
-          const r = recs[i];
-          if (Number.isFinite(r.tempC)) {
-            tempPoints.push({ ts: r.ts, v: convertTemp(r.tempC) });
+        const tempSeries = [];
+        const humSeries = [];
+
+        for (const f of visible) {
+          const tPts = [];
+          const hPts = [];
+          for (let i = 0; i < f.records.length; i++) {
+            const r = f.records[i];
+            if (r.ts < start || r.ts > end) continue;
+            if (Number.isFinite(r.tempC)) tPts.push({ ts: r.ts, v: convertTemp(r.tempC) });
+            if (Number.isFinite(r.hum)) hPts.push({ ts: r.ts, v: r.hum });
           }
-          if (Number.isFinite(r.hum)) {
-            humPoints.push({ ts: r.ts, v: r.hum });
-          }
+          tempSeries.push({ name: f.name, color: f.color, rawPoints: tPts });
+          humSeries.push({ name: f.name, color: f.color, rawPoints: hPts });
         }
 
         renderChart({
@@ -1869,12 +2245,9 @@
           tooltip: el.tempTooltip,
           tooltipVal: el.tempTooltipVal,
           tooltipTime: el.tempTooltipTime,
-          rawPoints: tempPoints,
-          color: '#62b6ff',
-          fillColor: 'rgba(98, 182, 255, 0.22)',
+          seriesList: tempSeries,
           unitSuffix: '°' + state.displayUnit,
-          metaEl: el.tempChartMeta,
-          hoverIndex: hoverTemp
+          metaEl: el.tempChartMeta
         });
 
         if (state.showHumidity) {
@@ -1884,55 +2257,100 @@
             tooltip: el.humTooltip,
             tooltipVal: el.humTooltipVal,
             tooltipTime: el.humTooltipTime,
-            rawPoints: humPoints,
-            color: '#70d6a2',
-            fillColor: 'rgba(112, 214, 162, 0.20)',
+            seriesList: humSeries,
             unitSuffix: '%',
-            metaEl: el.humChartMeta,
-            hoverIndex: hoverHum
+            metaEl: el.humChartMeta
           });
         }
       }
 
       function attachChartPointer(canvas, chartId) {
-        const handleMove = (clientX) => {
-          const inst = chartInstances[chartId];
-          if (!inst || inst.pts.length === 0) return;
+        let isDragging = false;
+        let dragStartX = null;
+        let dragCurrentX = null;
 
-          const rect = canvas.getBoundingClientRect();
-          const x = clientX - rect.left;
+        const xToTs = (inst, x) => {
           const clampedX = Math.max(inst.pad.left, Math.min(inst.pad.left + inst.plotW, x));
-          const targetTs = inst.minTs + ((clampedX - inst.pad.left) / inst.plotW) * inst.spanTs;
-
-          // Binary search for nearest point
-          const pts = inst.pts;
-          let lo = 0, hi = pts.length - 1;
-          while (lo < hi) {
-            const mid = (lo + hi) >> 1;
-            if (pts[mid].ts < targetTs) lo = mid + 1;
-            else hi = mid;
-          }
-          let idx = lo;
-          if (idx > 0 && Math.abs(pts[idx - 1].ts - targetTs) < Math.abs(pts[idx].ts - targetTs)) {
-            idx = idx - 1;
-          }
-
-          renderChart({ ...inst.config, hoverIndex: idx });
+          return inst.minTs + ((clampedX - inst.pad.left) / inst.plotW) * inst.spanTs;
         };
 
-        const handleLeave = () => {
+        const getLocalX = (clientX) => canvas.getBoundingClientRect ? clientX - canvas.getBoundingClientRect().left : 0;
+
+        canvas.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          if (isDragging) {
+            isDragging = false;
+            dragStartX = null;
+            dragCurrentX = null;
+          }
+          undoLastZoom();
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
           const inst = chartInstances[chartId];
           if (!inst) return;
-          renderChart({ ...inst.config, hoverIndex: null });
+          isDragging = true;
+          dragStartX = getLocalX(e.clientX);
+          dragCurrentX = dragStartX;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+          const inst = chartInstances[chartId];
+          if (!inst) return;
+          const x = getLocalX(e.clientX);
+          if (isDragging) {
+            dragCurrentX = x;
+            renderChart({ ...inst.config, dragStartX, dragCurrentX, hoverTs: null });
+          } else {
+            const targetTs = xToTs(inst, x);
+            renderChart({ ...inst.config, hoverTs: targetTs, dragStartX: null, dragCurrentX: null });
+          }
+        });
+
+        const finishDrag = (commit) => {
+          const inst = chartInstances[chartId];
+          if (!isDragging) return;
+          const startX = dragStartX;
+          const endX = dragCurrentX;
+          isDragging = false;
+          dragStartX = null;
+          dragCurrentX = null;
+
+          if (commit && inst && Math.abs(endX - startX) > 8) {
+            const tsA = xToTs(inst, Math.min(startX, endX));
+            const tsB = xToTs(inst, Math.max(startX, endX));
+            if (tsB > tsA) {
+              setZoomRange(tsA, tsB, true);
+              return;
+            }
+          }
+          if (inst) {
+            renderChart({ ...inst.config, hoverTs: null, dragStartX: null, dragCurrentX: null });
+          }
         };
 
-        canvas.addEventListener('mousemove', e => handleMove(e.clientX));
-        canvas.addEventListener('mouseleave', handleLeave);
-        canvas.addEventListener('touchstart', e => {
-          if (e.touches.length) handleMove(e.touches[0].clientX);
+        canvas.addEventListener('mouseup', () => finishDrag(true));
+        canvas.addEventListener('mouseleave', () => {
+          if (isDragging) {
+            finishDrag(false);
+          } else {
+            const inst = chartInstances[chartId];
+            if (inst) renderChart({ ...inst.config, hoverTs: null, dragStartX: null, dragCurrentX: null });
+          }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+          const inst = chartInstances[chartId];
+          if (!inst || !e.touches.length) return;
+          const targetTs = xToTs(inst, getLocalX(e.touches[0].clientX));
+          renderChart({ ...inst.config, hoverTs: targetTs });
         }, { passive: true });
-        canvas.addEventListener('touchmove', e => {
-          if (e.touches.length) handleMove(e.touches[0].clientX);
+        canvas.addEventListener('touchmove', (e) => {
+          const inst = chartInstances[chartId];
+          if (!inst || !e.touches.length) return;
+          const targetTs = xToTs(inst, getLocalX(e.touches[0].clientX));
+          renderChart({ ...inst.config, hoverTs: targetTs });
         }, { passive: true });
       }
 
@@ -1975,8 +2393,11 @@
               mapping,
               records: [],
               validCount: 0,
-              skippedCount: 0
+              skippedCount: 0,
+              color: SERIES_PALETTE[state.colorIndex % SERIES_PALETTE.length],
+              visible: true
             };
+            state.colorIndex++;
             extractRecordsFromFile(fileObj);
             newlyAdded.push(fileObj);
           } catch (err) {
@@ -1990,20 +2411,20 @@
           return;
         }
 
-        // Adopt source temp unit if replacing
         if (mode === 'replace') {
           state.files = newlyAdded;
           state.displayUnit = newlyAdded[0].mapping.tempUnit;
           el.unitC.classList.toggle('active', state.displayUnit === 'C');
           el.unitF.classList.toggle('active', state.displayUnit === 'F');
+          rebuildSeriesData(true);
         } else {
+          const hadFiles = state.files.length > 0;
           state.files.push(...newlyAdded);
+          rebuildSeriesData(!hadFiles);
         }
 
-        rebuildMergedData(true);
-
         const totalValid = newlyAdded.reduce((s, f) => s + f.validCount, 0);
-        const actionWord = mode === 'replace' ? 'Loaded' : 'Merged';
+        const actionWord = mode === 'replace' ? 'Loaded' : 'Added';
         const errText = errors ? ` (${errors} unreadable file skipped)` : '';
         showNotice(`${actionWord} ${newlyAdded.length} file(s) with ${totalValid.toLocaleString()} readings${errText}.`, 'success');
       }
@@ -2059,10 +2480,6 @@
         }
       });
 
-      el.dedupeCheck.addEventListener('change', () => {
-        if (state.files.length) rebuildMergedData(false);
-      });
-
       el.applyMappingBtn.addEventListener('click', () => {
         const newMapping = {
           timestampIdx: parseInt(el.mapTimestamp.value, 10),
@@ -2076,7 +2493,7 @@
           f.mapping = { ...newMapping };
           extractRecordsFromFile(f);
         }
-        rebuildMergedData(true);
+        rebuildSeriesData(true);
         showNotice('Applied custom column mapping to loaded files.', 'info');
       });
 
@@ -2112,34 +2529,36 @@
           showNotice('Start date & time must be before End date & time.', 'error');
           return;
         }
-        state.rangeStart = s;
-        state.rangeEnd = e;
-        applyRangeFilter();
+        setZoomRange(s, e, true);
       });
 
+      el.resetZoomBtn.addEventListener('click', () => {
+        resetGraphZoom(false);
+      });
+
+      for (const btn of el.chartResetZoomBtns) {
+        btn.addEventListener('click', () => {
+          resetGraphZoom(false);
+        });
+      }
+
       el.fullRangeBtn.addEventListener('click', () => {
-        if (!state.mergedRecords.length) return;
-        state.rangeStart = state.mergedRecords[0].ts;
-        state.rangeEnd = state.mergedRecords[state.mergedRecords.length - 1].ts;
-        el.startInput.value = toDatetimeLocalValue(state.rangeStart);
-        el.endInput.value = toDatetimeLocalValue(state.rangeEnd);
-        applyRangeFilter();
+        resetGraphZoom(true);
       });
 
       el.clearAllBtn.addEventListener('click', () => {
         state.files = [];
-        state.mergedRecords = [];
-        state.filteredRecords = [];
+        state.colorIndex = 0;
         state.rangeStart = null;
         state.rangeEnd = null;
+        state.zoomHistory = [];
         updateUIState();
         showNotice('Cleared all loaded CSV datasets.', 'info');
       });
 
-      // Responsive canvas redraw on window resize
       let resizeTimer = null;
       window.addEventListener('resize', () => {
-        if (!state.filteredRecords.length) return;
+        if (!state.files.length) return;
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => drawAllCharts(), 80);
       });
